@@ -1518,7 +1518,7 @@ const Music = {
     UI.updateNowPlaying();
     // cycle: advance to the next song after this one finishes
     this.timers.push(setTimeout(() => {
-      if (this.playing && State.switchPos !== 'OFF') this.playSong(this.songIndex + 1);
+      if (this.playing && State.musicOn) this.playSong(this.songIndex + 1);
     }, (t + 0.9) * 1000));
   },
   stopNotes() {
@@ -1537,9 +1537,14 @@ const Music = {
 // Switch state machine — OFF / MUSIC / ON exactly like the product
 // ---------------------------------------------------------------------------
 const State = {
-  switchPos: 'OFF',   // boot applies 'ON' — see the Boot section
-  lightOn: false,
+  lightOn: true,    // default ON — the light has no browser restrictions
+  musicOn: true,    // default ON — attempts autoplay; pending until allowed
   night: ENV.night,
+  // Legacy 3-position view for debug hooks / old scripts: OFF / MUSIC / ON
+  get switchPos() {
+    if (!this.musicOn) return 'OFF';
+    return this.lightOn ? 'ON' : 'MUSIC';
+  },
 };
 
 function setLight(on) {
@@ -1556,39 +1561,91 @@ function setLight(on) {
   logMat.emissiveIntensity = on ? 0.9 : 0.0;
   domeUniforms.uFire.value = on ? 1.0 : 0.0;
   glitterMat.uniforms.uWarm.value = on ? 1.0 : 0.0;
-  document.getElementById('switch').dataset.pos = State.switchPos;
 }
 
-function setSwitch(pos, opts = {}) {
-  State.switchPos = pos;
-  document.getElementById('switch').dataset.pos = pos;
-  document.querySelectorAll('#switch .det').forEach(d => d.classList.remove('active'));
-  const det = document.querySelector(`#switch .det.${pos.toLowerCase()}`);
-  if (det) det.classList.add('active');
-  if (pos === 'OFF') {
-    Music.stopNotes();
-    setLight(false);
-    UI.updateNowPlaying();
-  } else {
-    setLight(pos === 'ON');
-    if (!opts.silent && !Music.playing) Music.playSong(Music.songIndex);
-    UI.updateNowPlaying();
-  }
+// --- two independent switches: LIGHT and MUSIC ---
+// Separated on purpose: the light has no browser restrictions (instant glow),
+// while music is subject to autoplay policy and gets an honest pending state.
+function syncSwitchUI() {
+  const ls = document.getElementById('light-sw');
+  const ms = document.getElementById('music-sw');
+  const mlbl = document.getElementById('music-lbl');
+  if (!ls || !ms) return;
+  ls.classList.toggle('on', State.lightOn);
+  ls.setAttribute('aria-checked', String(State.lightOn));
+  const blocked = State.musicOn && (!Music.ctx || Music.ctx.state !== 'running');
+  ms.classList.toggle('on', State.musicOn);
+  ms.classList.toggle('pending', blocked);
+  ms.setAttribute('aria-checked', String(State.musicOn));
+  if (mlbl) mlbl.textContent = blocked ? '🎵 tap for music' : '🎵 MUSIC';
+}
+
+function setLightToggle(on) {
+  setLight(on);
+  syncSwitchUI();
   updateHint();
 }
 
-// The real globe's light only comes on in the ON switch position (MUSIC = music
-// only). Nudge the user when night mode is on but the fire is dark.
+function setMusicToggle(on) {
+  State.musicOn = on;
+  if (on) {
+    Music.ensureCtx();
+    if (Music.ctx && Music.ctx.state === 'running') {
+      if (!Music.playing) Music.playSong(Music.songIndex);
+    } else if (Music.ctx) {
+      // Blocked: schedule now (plays from the start once the context
+      // resumes) and best-effort resume; sync the UI when it's alive.
+      if (!Music.playing) Music.playSong(Music.songIndex);
+      Music.ctx.resume().then(() => { syncSwitchUI(); updateHint(); }, () => {});
+    }
+  } else {
+    Music.stopNotes();
+    UI.updateNowPlaying();
+  }
+  syncSwitchUI();
+  updateHint();
+}
+
+// Music control click: a pending toggle RESUMES (stays on) — it only
+// toggles off once the music is actually playing.
+function musicClickAction() {
+  if (State.musicOn && Music.ctx && Music.ctx.state === 'suspended') {
+    Music.ctx.resume().then(() => {
+      if (State.musicOn && !Music.playing) Music.playSong(Music.songIndex);
+      syncSwitchUI();
+      updateHint();
+    }, () => {});
+    return;
+  }
+  setMusicToggle(!State.musicOn);
+}
+
+// Legacy 3-position API (debug hooks, old URLs, test probes)
+function setSwitch(pos, opts = {}) {
+  if (pos === 'OFF') {
+    State.musicOn = false;
+    Music.stopNotes();
+    setLight(false);
+  } else {
+    setLight(pos === 'ON');
+    State.musicOn = true;
+    if (!opts.silent) setMusicToggle(true);
+  }
+  UI.updateNowPlaying();
+  syncSwitchUI();
+  updateHint();
+}
+
 function updateHint() {
   const hint = document.getElementById('hint');
   if (!hint) return;
-  const audioBlocked = State.switchPos !== 'OFF' &&
+  const audioBlocked = State.musicOn &&
     (!Music.ctx || Music.ctx.state !== 'running');
-  if (State.night && !State.lightOn) {
-    hint.textContent = '✨ flip the switch to ON to light the campfire';
-    hint.style.color = '#ffd76a';
-  } else if (audioBlocked) {
+  if (audioBlocked) {
     hint.textContent = '🔊 tap anywhere to start the music';
+    hint.style.color = '#ffd76a';
+  } else if (!State.lightOn && State.night) {
+    hint.textContent = '💡 flip LIGHT on to glow the campfire';
     hint.style.color = '#ffd76a';
   } else {
     hint.textContent = 'Tap the globe to swirl the snow ✨ · drag to orbit · scroll to zoom';
@@ -1639,13 +1696,11 @@ canvas.addEventListener('pointerup', (e) => {
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') { e.preventDefault(); shakeGlobe(); }
   else if (e.key === 'n' || e.key === 'N') setNight(!State.night);
-  else if (e.key === 'm' || e.key === 'M') {
-    const order = ['OFF', 'MUSIC', 'ON'];
-    setSwitch(order[(order.indexOf(State.switchPos) + 1) % 3]);
-  }
+  else if (e.key === 'm' || e.key === 'M') musicClickAction();
+  else if (e.key === 'l' || e.key === 'L') setLightToggle(!State.lightOn);
   else if (e.key >= '1' && e.key <= '8') {
     const i = parseInt(e.key, 10) - 1;
-    if (State.switchPos === 'OFF') setSwitch('MUSIC');
+    if (!State.musicOn) setMusicToggle(true);
     Music.playSong(i);
   }
 });
@@ -1655,22 +1710,17 @@ window.addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------------------
 const UI = {
   init() {
-    const sw = document.getElementById('switch');
-    sw.addEventListener('click', (e) => {
-      const rect = sw.getBoundingClientRect();
-      const t = (e.clientX - rect.left) / rect.width;
-      const pos = t < 0.334 ? 'OFF' : t < 0.667 ? 'MUSIC' : 'ON';
-      setSwitch(pos);
+    const lightSw = document.getElementById('light-sw');
+    const musicSw = document.getElementById('music-sw');
+    lightSw.addEventListener('click', () => setLightToggle(!State.lightOn));
+    musicSw.addEventListener('click', () => musicClickAction());
+    const togKeys = (el, fn) => el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
     });
-    sw.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        const order = ['OFF', 'MUSIC', 'ON'];
-        setSwitch(order[(order.indexOf(State.switchPos) + 1) % 3]);
-      }
-    });
+    togKeys(lightSw, () => setLightToggle(!State.lightOn));
+    togKeys(musicSw, () => musicClickAction());
     document.getElementById('btn-next').addEventListener('click', () => {
-      if (State.switchPos === 'OFF') setSwitch('MUSIC');
+      if (!State.musicOn) setMusicToggle(true);
       else Music.next();
     });
     document.getElementById('btn-day').addEventListener('click', () => setNight(!State.night));
@@ -1686,7 +1736,7 @@ const UI = {
       const li = document.createElement('li');
       li.innerHTML = `<span class="num">${i + 1}</span><span>${s.name}</span>`;
       li.addEventListener('click', () => {
-        if (State.switchPos === 'OFF') setSwitch('MUSIC');
+        if (!State.musicOn) setMusicToggle(true);
         Music.playSong(i);
       });
       li.tabIndex = 0;
@@ -1708,12 +1758,12 @@ const UI = {
     document.querySelectorAll('.sidepanel .close').forEach(c =>
       c.addEventListener('click', () => document.getElementById(c.dataset.close).classList.remove('show')));
     setNight(State.night);
-    setSwitch(State.switchPos);
+    syncSwitchUI();
   },
   updateNowPlaying() {
     const np = document.getElementById('nowplaying');
     const txt = document.getElementById('np-text');
-    if (!Music.playing || State.switchPos === 'OFF' || !SONGS.length) {
+    if (!Music.playing || !State.musicOn || !SONGS.length) {
       np.classList.remove('show');
       return;
     }
@@ -1823,29 +1873,31 @@ if (Q.has('ff')) {
 
 UI.init();
 
-// Default state: night ambience + switch ON (campfire lit, glitter warm).
+// Default state: night ambience + LIGHT on (instant — no browser policy on
+// visuals) + MUSIC on (attempts autoplay; pending until the browser allows).
 setNight(ENV.night);
-setSwitch('ON', { silent: true });
-
-// Audio on by default: try to start the music box right away. Browsers only
-// allow this when the origin has been granted sound (prior taps/clicks on
-// this globe, or media engagement); otherwise the context stays suspended
-// and the first gesture below starts it cleanly.
+setLight(true);
+State.musicOn = true;
 Music.ensureCtx();
 if (Music.ctx && Music.ctx.state === 'running') Music.playSong(Music.songIndex);
+syncSwitchUI();
 updateHint();
 
 function resumeMusicOnGesture() {
   window.removeEventListener('pointerdown', resumeMusicOnGesture);
   window.removeEventListener('keydown', resumeMusicOnGesture);
-  if (State.switchPos === 'OFF') { updateHint(); return; }
+  if (!State.musicOn) { updateHint(); return; }
   if (Music.ctx && Music.ctx.state === 'suspended') {
-    // hint flips back to normal once the context is actually running
-    Music.ctx.resume().then(updateHint, () => {});
+    Music.ctx.resume().then(() => {
+      if (State.musicOn && !Music.playing) Music.playSong(Music.songIndex);
+      syncSwitchUI();
+      updateHint();
+    }, () => {});
   } else {
+    if (!Music.playing) Music.playSong(Music.songIndex);
+    syncSwitchUI();
     updateHint();
   }
-  if (!Music.playing) Music.playSong(Music.songIndex);
 }
 window.addEventListener('pointerdown', resumeMusicOnGesture);
 window.addEventListener('keydown', resumeMusicOnGesture);
@@ -1861,7 +1913,7 @@ window.__mirror = {
   music: Music,
   glitter,
   shake: shakeGlobe,
-  setSwitch, setNight,
+  setSwitch, setNight, setLightToggle, setMusicToggle,
   songs: SONGS,
   dome, baseGroup, interior, deco,
 };

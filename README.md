@@ -22,8 +22,11 @@ EAN 6926783220432) — the 7.75" H lighted musical snowman water globe.
   7. Hark! The Herald Angels Sing  8. Oh Christmas Tree
   Melodies extracted from CC0 carol MIDI arrangements (parser unit-tested,
   cross-checked against reference note tables).
-- **Switch**: 3-position OFF / MUSIC / ON slide switch — exactly like the real
-  product's back switch (OFF = silent+dark, MUSIC = music only, ON = music+light).
+- **Switches**: the real product couples light+music on one 3-position switch
+  (OFF / MUSIC / ON). This replica splits them into two independent toggles —
+  💡 LIGHT (instant, no browser restrictions) and 🎵 MUSIC (8-song cycle; the
+  browser requires one gesture before sound, so a blocked music box shows a
+  pulsing "tap for music" state instead of pretending to play).
 - **Swirling glitter**: continuous swirl (differential rotation like a real water
   globe); tap/click the globe (or press Space) for a shake vortex burst.
 
@@ -54,6 +57,7 @@ No build step.
 
 ## Debug hooks
 
-`window.__mirror` (scene, state, shake(), setSwitch(), setNight(), songs).
+`window.__mirror` (scene, state, shake(), setSwitch() legacy shim,
+setLightToggle(), setMusicToggle(), setNight(), songs).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off`
 `?night=0` (day mode; night is the default) `?aa=off`.

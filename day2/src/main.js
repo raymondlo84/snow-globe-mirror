@@ -51,8 +51,11 @@ const CFG = {
   secPerBeat: [0.36, 0.40, 0.52, 0.38, 0.46, 0.44, 0.42, 0.48],
 };
 
-const IS_MOBILE = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
-  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+// ?full=1 (or ?hq=1) forces the full desktop experience on any device
+const FORCE_FULL = /[?&](full|hq)(?:=|&|#|$)/.test(location.search);
+const IS_MOBILE = !FORCE_FULL &&
+  ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+   /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
 if (IS_MOBILE) { CFG.glitterCount = 1100; CFG.flakeCount = 14; }
 
 // URL params (work on EVERY platform — never gate these behind IS_MOBILE)
@@ -1889,6 +1892,7 @@ animate();
 window.__mirror = {
   booted: true,
   version: 'day2',
+  isMobile: IS_MOBILE, forceFull: FORCE_FULL,
   scene, renderer, camera, controls,
   state: State,
   music: Music,

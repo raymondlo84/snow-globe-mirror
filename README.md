@@ -132,4 +132,6 @@ faithful replica look) are encoded as non-regressable constraints.
 `window.__mirror` (scene, state, shake(), setSwitch() legacy shim,
 setLightToggle(), setMusicToggle(), setNight(), songs).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off`
-`?night=0` (day mode; night is the default) `?aa=off`.
+`?night=0` (day mode; night is the default) `?aa=off`
+`?full=1` (force the full desktop experience — bloom, shadows, full particle
+counts — on mobile; `?hq=1` is an alias).

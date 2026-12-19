@@ -24,9 +24,10 @@ EAN 6926783220432) — the 7.75" H lighted musical snowman water globe.
   cross-checked against reference note tables).
 - **Switches**: the real product couples light+music on one 3-position switch
   (OFF / MUSIC / ON). This replica splits them into two independent toggles —
-  💡 LIGHT (instant, no browser restrictions) and 🎵 MUSIC (8-song cycle; the
-  browser requires one gesture before sound, so a blocked music box shows a
-  pulsing "tap for music" state instead of pretending to play).
+  💡 LIGHT (default ON, instant) and 🎵 MUSIC (default OFF; flipping it on is
+  a click gesture, so audio starts immediately with no autoplay fight — and
+  if a browser ever suspends it, the toggle shows a pulsing "tap for music"
+  state instead of pretending to play).
 - **Swirling glitter**: continuous swirl (differential rotation like a real water
   globe); tap/click the globe (or press Space) for a shake vortex burst.
 
@@ -40,10 +41,10 @@ Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
 python3 serve.py          # http://localhost:8473 (no-cache)
 ```
 
-Starts in **night mode with the switch ON** (campfire lit, glitter warm).
-The globe tries to start the music on load; if the browser's autoplay policy
-blocks it, the first tap/click/key starts it — and once you've interacted,
-browsers typically allow autoplay on later visits.
+Starts in **night mode with the LIGHT on** (campfire lit, glitter warm —
+instant, no browser restrictions). **MUSIC is off by default**: flipping the
+🎵 MUSIC toggle is a click, so the audio context is created inside that
+gesture and the 8-song cycle starts immediately — no autoplay fight.
 
 ES modules + import map; three.js r169 vendored in `node_modules/three`.
 No build step.

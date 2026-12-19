@@ -1538,7 +1538,7 @@ const Music = {
 // ---------------------------------------------------------------------------
 const State = {
   lightOn: true,    // default ON — the light has no browser restrictions
-  musicOn: true,    // default ON — attempts autoplay; pending until allowed
+  musicOn: false,   // default OFF — flipping it on is a gesture: audio starts cleanly
   night: ENV.night,
   // Legacy 3-position view for debug hooks / old scripts: OFF / MUSIC / ON
   get switchPos() {
@@ -1874,33 +1874,14 @@ if (Q.has('ff')) {
 UI.init();
 
 // Default state: night ambience + LIGHT on (instant — no browser policy on
-// visuals) + MUSIC on (attempts autoplay; pending until the browser allows).
+// visuals). MUSIC is OFF by default: flipping it on is a click/keypress, so
+// the AudioContext is created inside the gesture and the cycle starts
+// immediately — no autoplay fight, no pending state.
 setNight(ENV.night);
 setLight(true);
-State.musicOn = true;
-Music.ensureCtx();
-if (Music.ctx && Music.ctx.state === 'running') Music.playSong(Music.songIndex);
+State.musicOn = false;
 syncSwitchUI();
 updateHint();
-
-function resumeMusicOnGesture() {
-  window.removeEventListener('pointerdown', resumeMusicOnGesture);
-  window.removeEventListener('keydown', resumeMusicOnGesture);
-  if (!State.musicOn) { updateHint(); return; }
-  if (Music.ctx && Music.ctx.state === 'suspended') {
-    Music.ctx.resume().then(() => {
-      if (State.musicOn && !Music.playing) Music.playSong(Music.songIndex);
-      syncSwitchUI();
-      updateHint();
-    }, () => {});
-  } else {
-    if (!Music.playing) Music.playSong(Music.songIndex);
-    syncSwitchUI();
-    updateHint();
-  }
-}
-window.addEventListener('pointerdown', resumeMusicOnGesture);
-window.addEventListener('keydown', resumeMusicOnGesture);
 
 animate();
 

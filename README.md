@@ -1,0 +1,54 @@
+# snow-globe-mirror
+
+A faithful web replica of the **Glitzhome 150mm Christmas Resin Lighted Musical
+Snowflakes Snowman Waterglobe** (Model #2040300004, Home Depot Internet #337332485,
+EAN 6926783220432) — the 7.75" H lighted musical snowman water globe.
+
+## What it replicates (from the official product photos & listings)
+
+- **Scene inside the dome**: snowman (black top hat w/ red band + snow patch,
+  carrot nose, red scarf w/ gold trim, stick arms, coal buttons), a girl in a
+  red coat/hat (left), a boy in a blue jacket w/ Santa hat (right), snow-dusted
+  firs, and a small **campfire at the snowman's feet** (the LED source).
+- **Base**: tiered fir-tree silhouette with scalloped branch skirts, gold bead
+  garland swags, gold jingle bells + red ribbon, teddy bear w/ red bow tie,
+  red gift box w/ gold bow, white ornament w/ red stitching, silver star,
+  candy cane, and colored baubles.
+- **Light**: warm-white LED glowing from inside (switch position ON), with
+  flicker + bloom. Day/night ambience toggle mirrors the product's Night/Day photos.
+- **Music**: music-box synth playing the product's exact 8-song cycle:
+  1. Jingle Bells  2. We Wish You A Merry Christmas  3. Silent Night
+  4. Deck The Halls  5. Joy To The World  6. The First Noel
+  7. Hark! The Herald Angels Sing  8. Oh Christmas Tree
+  Melodies extracted from CC0 carol MIDI arrangements (parser unit-tested,
+  cross-checked against reference note tables).
+- **Switch**: 3-position OFF / MUSIC / ON slide switch — exactly like the real
+  product's back switch (OFF = silent+dark, MUSIC = music only, ON = music+light).
+- **Swirling glitter**: continuous swirl (differential rotation like a real water
+  globe); tap/click the globe (or press Space) for a shake vortex burst.
+
+Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
+60% resin / 30% water / 10% glass, handcrafted, 3 AA batteries,
+6h-on/18h-off timer, indoor use.
+
+## Run
+
+```bash
+python3 serve.py          # http://localhost:8473 (no-cache)
+```
+
+ES modules + import map; three.js r169 vendored in `node_modules/three`.
+No build step.
+
+## Structure
+
+- `day1/` — current snapshot (`index.html`, `src/main.js`, `assets/`)
+- `latest` — symlink to the newest day
+- `new-version.sh` — stamp the next day folder
+- `serve.py` — no-cache static server (:8473)
+
+## Debug hooks
+
+`window.__mirror` (scene, state, shake(), setSwitch(), setNight(), songs).
+URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off`
+`?night=1` `?music=0` `?aa=off`.

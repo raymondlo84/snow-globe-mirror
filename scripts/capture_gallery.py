@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Capture the feature-highlight gallery (one headless session)."""
+import asyncio, sys, json
+sys.path.insert(0, '/home/nvidia/.hermes/profiles/snowglobe/skills/headless-visual-verification/scripts')
+from cdp_driver import CDP
+
+URL = 'http://localhost:8473/'
+SHOTS = '/home/nvidia/Desktop/snow-globe-mirror/screenshots'
+
+async def boot(c):
+    for _ in range(40):
+        await c.drain(0.5)
+        try:
+            b = await c.eval("!!(window.__mirror && window.__mirror.booted)")
+        except Exception:
+            b = False
+        if b:
+            return True
+    return False
+
+async def click(c, x, y):
+    await c.send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": x, "y": y,
+                                              "clickCount": 1, "button": "left"})
+    await c.send("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": x, "y": y,
+                                              "clickCount": 1, "button": "left"})
+
+async def cam(c, px, py, pz, tx, ty, tz):
+    await c.eval(f"window.__mirror.camera.position.set({px},{py},{pz});"
+                 f"window.__mirror.controls.target.set({tx},{ty},{tz});"
+                 f"window.__mirror.controls.update(); 'ok'")
+
+async def main():
+    c = await CDP.connect(9333)
+    await c.attach_page()
+    await c.send("Page.bringToFront")
+
+    # 01 default: night + light on + music off
+    await c.nav(URL + '?cam=0,5.0,12.6,0,4.2,0&bloom=full')
+    assert await boot(c)
+    await c.drain(2.5)
+    await c.screenshot(f'{SHOTS}/01-default-night-light.png')
+    print('01 default')
+
+    # 02 music on (real click on the toggle)
+    rect = json.loads(await c.eval(
+        "JSON.stringify(document.getElementById('music-sw').getBoundingClientRect())"))
+    await click(c, int(rect['x'] + rect['width'] / 2), int(rect['y'] + rect['height'] / 2))
+    await c.drain(1.5)
+    await c.screenshot(f'{SHOTS}/02-music-on.png')
+    print('02 music on')
+
+    # 03 day mode
+    await c.eval("window.__mirror.setNight(false); 'ok'")
+    await c.drain(1.2)
+    await c.screenshot(f'{SHOTS}/03-day-mode.png')
+    print('03 day')
+
+    # 04 night + light OFF (music still on — the independence story)
+    await c.eval("window.__mirror.setNight(true); window.__mirror.setLightToggle(false); 'ok'")
+    await c.drain(1.2)
+    await c.screenshot(f'{SHOTS}/04-night-light-off.png')
+    print('04 light off')
+
+    # 05 swirl + sparkle burst (captured mid-burst)
+    await c.eval("window.__mirror.setLightToggle(true); window.__mirror.shake(); 'ok'")
+    await c.drain(0.35)
+    await c.screenshot(f'{SHOTS}/05-swirl-burst.png')
+    print('05 swirl')
+
+    # 06 three-quarter
+    await cam(c, 7.5, 6.2, 9.5, 0, 4.0, 0)
+    await c.drain(1.2)
+    await c.screenshot(f'{SHOTS}/06-three-quarter.png')
+    print('06 3/4')
+
+    # 07 base fronds + decorations close-up
+    await cam(c, 1.6, 2.8, 6.4, 0.1, 1.7, 1.6)
+    await c.drain(1.2)
+    await c.screenshot(f'{SHOTS}/07-base-fronds.png')
+    print('07 base')
+
+    # 08 campfire close-up (light on)
+    await cam(c, 1.4, 4.2, 4.4, 0.1, 3.7, 0.8)
+    await c.drain(1.2)
+    await c.screenshot(f'{SHOTS}/08-campfire-closeup.png')
+    print('08 fire')
+
+asyncio.run(main())

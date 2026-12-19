@@ -42,7 +42,7 @@ No build step.
 
 ## Structure
 
-- `day1/` — current snapshot (`index.html`, `src/main.js`, `assets/`)
+- `day1/`, `day2/`, … — day-versioned snapshots (`index.html`, `src/main.js`, `assets/`)
 - `latest` — symlink to the newest day
 - `new-version.sh` — stamp the next day folder
 - `serve.py` — no-cache static server (:8473)

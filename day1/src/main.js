@@ -451,26 +451,40 @@ const beadGeo = new THREE.SphereGeometry(0.045, 10, 8);
 const beadMat = MAT.gold();
 const beadTransforms = [];
 const swagDefs = [];
-function addSwag(r0, y0, a0, a1, sag, n = 17) {
+// outer radius of the tier cones at height y (tiers overlap; take outermost)
+function tierRadiusAt(y) {
+  let r = 0;
+  for (const t of tiers) {
+    const y0 = t.y - t.h / 2, y1 = t.y + t.h / 2;
+    if (y >= y0 && y <= y1) {
+      const f = (y - y0) / t.h;
+      r = Math.max(r, t.botR + (t.topR - t.botR) * f);
+    }
+  }
+  return r;
+}
+function addSwag(y0, a0, a1, sag, n = 17) {
   const pts = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     const a = a0 + (a1 - a0) * t;
     const drop = Math.sin(Math.PI * t) * sag;
-    const r = r0 + 0.06;
-    const p = { x: Math.cos(a) * r, y: y0 - drop, z: Math.sin(a) * r };
+    const y = y0 - drop;
+    // hug the branch cone so swags drape over the tree, never bury into it
+    const r = Math.max(0.2, tierRadiusAt(y)) + 0.08;
+    const p = { x: Math.cos(a) * r, y, z: Math.sin(a) * r };
     beadTransforms.push(p);
     pts.push(new THREE.Vector3(p.x, p.y, p.z));
   }
   swagDefs.push(pts);
 }
 // swags around each tier (front arcs + sides)
-addSwag(2.80, 1.42, -0.4, 1.1, 0.34); addSwag(2.80, 1.42, 1.5, 3.0, 0.34);
-addSwag(2.80, 1.42, 3.4, 4.9, 0.34); addSwag(2.80, 1.42, 5.2, 5.9, 0.34);
-addSwag(2.52, 2.38, 0.2, 1.6, 0.30); addSwag(2.52, 2.38, 2.1, 3.6, 0.30);
-addSwag(2.52, 2.38, 4.0, 5.6, 0.30);
-addSwag(2.31, 3.22, 0.6, 2.2, 0.26); addSwag(2.31, 3.22, 3.0, 4.6, 0.26);
-addSwag(2.31, 3.22, 5.0, 5.8, 0.26);
+addSwag(1.42, -0.4, 1.1, 0.34); addSwag(1.42, 1.5, 3.0, 0.34);
+addSwag(1.42, 3.4, 4.9, 0.34); addSwag(1.42, 5.2, 5.9, 0.34);
+addSwag(2.38, 0.2, 1.6, 0.30); addSwag(2.38, 2.1, 3.6, 0.30);
+addSwag(2.38, 4.0, 5.6, 0.30);
+addSwag(3.22, 0.6, 2.2, 0.26); addSwag(3.22, 3.0, 4.6, 0.26);
+addSwag(3.22, 5.0, 5.8, 0.26);
 const beads = new THREE.InstancedMesh(beadGeo, beadMat, beadTransforms.length);
 {
   const m4 = new THREE.Matrix4();
@@ -1104,7 +1118,7 @@ function updateGlitter(dt, time) {
     const omega = (0.22 + 0.5 * (1 - rNorm)) * swirlBoost;
     glitter.angle[i] += omega * dt;
     // gentle fall + turbulence + shake lift
-    let y = pos[i * 3 + 1] + (glitter.vel[i] * (1 - shake * 0.7) + lift * glitter.phase[i]) * dt;
+    let y = pos[i * 3 + 1] + (-glitter.vel[i] * (1 - shake * 0.7) + lift * glitter.phase[i]) * dt;
     y += Math.sin(time * (0.7 + glitter.phase[i]) + glitter.phase[i] * 20) * 0.05 * dt;
     // respawn at top when settled or shaken out
     const maxY = CFG.domeCY + DOME_INNER_R * 0.92;
@@ -1127,7 +1141,7 @@ function updateGlitter(dt, time) {
   for (const s of flakes) {
     const u = s.userData;
     u.angle += (0.10 + shake * 1.4) * dt * (1.4 - u.radius / 3);
-    u.y -= u.fall * dt * (1 + shake * 2.5);
+    u.y -= u.fall * dt * (1 - shake * 0.8);
     u.y += Math.sin(time * 0.8 + u.phase) * 0.03 * dt;
     if (u.y < CFG.floorY + 0.1) {
       u.y = CFG.domeCY + DOME_INNER_R * 0.8 - Math.random() * 0.5;
@@ -1480,7 +1494,7 @@ const UI = {
 // Animate
 // ---------------------------------------------------------------------------
 const clock = new THREE.Clock();
-let fpsAccum = 0, fpsFrames = 0;
+let fpsFrames = 0, fpsLastMs = performance.now();
 const fpsEl = document.getElementById('fps');
 
 function animate() {
@@ -1528,11 +1542,12 @@ function animate() {
   if (composer) composer.render();
   else renderer.render(scene, camera);
 
-  // fps + progress
-  fpsAccum += dt; fpsFrames++;
-  if (fpsAccum >= 0.5) {
-    fpsEl.textContent = `${Math.round(fpsFrames / fpsAccum)} fps · ${renderer.info.render.calls} calls`;
-    fpsAccum = 0; fpsFrames = 0;
+  // fps + progress (wall-clock: clamped dt would underreport below 20fps)
+  fpsFrames++;
+  const nowMs = performance.now();
+  if (nowMs - fpsLastMs >= 500) {
+    fpsEl.textContent = `${Math.round(fpsFrames * 1000 / (nowMs - fpsLastMs))} fps · ${renderer.info.render.calls} calls`;
+    fpsLastMs = nowMs; fpsFrames = 0;
   }
   UI.tickProgress();
 }

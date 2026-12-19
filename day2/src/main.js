@@ -1500,7 +1500,7 @@ const Music = {
   playSong(index) {
     this.ensureCtx();
     if (!this.ctx) return;
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     this.stopNotes();
     this.songIndex = ((index % SONGS.length) + SONGS.length) % SONGS.length;
     const song = SONGS[this.songIndex];
@@ -1819,13 +1819,24 @@ if (Q.has('ff')) {
 UI.init();
 
 // Default state: night ambience + switch ON (campfire lit, glitter warm).
-// Music can't autoplay (browser policy) — the first user gesture starts it.
 setNight(ENV.night);
 setSwitch('ON', { silent: true });
+
+// Audio on by default: try to start the music box right away. Browsers only
+// allow this when the origin has been granted sound (prior taps/clicks on
+// this globe, or media engagement); otherwise the context stays suspended
+// and the first gesture below starts it cleanly.
+Music.ensureCtx();
+if (Music.ctx && Music.ctx.state === 'running') Music.playSong(Music.songIndex);
+
 function resumeMusicOnGesture() {
-  if (State.switchPos !== 'OFF' && !Music.playing) Music.playSong(Music.songIndex);
   window.removeEventListener('pointerdown', resumeMusicOnGesture);
   window.removeEventListener('keydown', resumeMusicOnGesture);
+  if (State.switchPos === 'OFF') return;
+  if (Music.ctx && Music.ctx.state === 'suspended') {
+    Music.ctx.resume().catch(() => {});
+  }
+  if (!Music.playing) Music.playSong(Music.songIndex);
 }
 window.addEventListener('pointerdown', resumeMusicOnGesture);
 window.addEventListener('keydown', resumeMusicOnGesture);

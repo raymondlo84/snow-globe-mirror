@@ -105,26 +105,28 @@ const ENV = {
     hemi: 0.55, key: 1.15, rim: 0.5, amb: 0.28,
   },
   nightEnv: {
-    bgTop: new THREE.Color(0x0a0e1c), bgBot: new THREE.Color(0x04060c),
-    hemi: 0.14, key: 0.22, rim: 0.30, amb: 0.10,
+    bgTop: new THREE.Color(0x070a14), bgBot: new THREE.Color(0x020308),
+    hemi: 0.10, key: 0.22, rim: 0.60, amb: 0.07,
   },
 };
 
-// gradient background
-function makeGradientTexture(top, bot) {
-  const c = document.createElement('canvas');
-  c.width = 2; c.height = 256;
-  const g = c.getContext('2d');
-  const grad = g.createLinearGradient(0, 0, 0, 256);
+// gradient background — one canvas texture repainted on day/night switch
+// (creating a fresh texture per toggle would leak GPU memory)
+const bgCanvas = document.createElement('canvas');
+bgCanvas.width = 2; bgCanvas.height = 256;
+const bgCtx = bgCanvas.getContext('2d');
+const bgTexture = new THREE.CanvasTexture(bgCanvas);
+bgTexture.colorSpace = THREE.SRGBColorSpace;
+function paintBackground(top, bot) {
+  const grad = bgCtx.createLinearGradient(0, 0, 0, 256);
   grad.addColorStop(0, '#' + top.getHexString());
   grad.addColorStop(1, '#' + bot.getHexString());
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 2, 256);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+  bgCtx.fillStyle = grad;
+  bgCtx.fillRect(0, 0, 2, 256);
+  bgTexture.needsUpdate = true;
 }
-scene.background = makeGradientTexture(ENV.day.bgTop, ENV.day.bgBot);
+paintBackground(ENV.day.bgTop, ENV.day.bgBot);
+scene.background = bgTexture;
 
 // ---------------------------------------------------------------------------
 // Lights
@@ -160,6 +162,11 @@ scene.add(ledLight);
 const ledFill = new THREE.PointLight(0xffd9a0, 0.0, 9.0, 2.0);
 ledFill.position.set(0, 4.6, 0.4);
 scene.add(ledFill);
+
+// secondary flickering fire light — local warmth on the snowman & snow
+const ledFire2 = new THREE.PointLight(0xff8c2a, 0.0, 2.5, 2.0);
+ledFire2.position.set(0.18, CFG.floorY + 0.5, 1.12);
+scene.add(ledFire2);
 
 // ---------------------------------------------------------------------------
 // Procedural textures
@@ -320,6 +327,8 @@ const domeUniforms = {
   uCamPos: { value: new THREE.Vector3() },
   uTint: { value: new THREE.Color(0xbfd8e8) },
   uOpacity: { value: 0.075 },
+  uFire: { value: 0.0 },
+  uFirePos: { value: new THREE.Vector3(0.18, CFG.floorY + 0.4, 1.12) },
 };
 const domeMat = new THREE.ShaderMaterial({
   uniforms: domeUniforms,
@@ -339,6 +348,8 @@ const domeMat = new THREE.ShaderMaterial({
     uniform vec3 uCamPos;
     uniform vec3 uTint;
     uniform float uOpacity;
+    uniform float uFire;
+    uniform vec3 uFirePos;
     varying vec3 vWorldPos;
     varying vec3 vNormalW;
     void main() {
@@ -357,8 +368,12 @@ const domeMat = new THREE.ShaderMaterial({
       vec3 irid = 0.5 + 0.5 * cos(6.28318 * (fres * 1.4 + vec3(0.0, 0.33, 0.67)));
       vec3 col = uTint * 0.35
                + fres * mix(vec3(0.85, 0.92, 1.0), irid, 0.30) * 0.85
-               + (spec1 * 0.8 + spec2) * vec3(1.0, 0.98, 0.92);
-      float alpha = clamp(uOpacity + fres * 0.62 + (spec1 + spec2) * 0.7, 0.0, 0.92);
+               + (spec1 * 0.5 + spec2) * vec3(1.0, 0.98, 0.92);
+      // warm fire glow kissing the glass from below when the LED is on
+      float fireD = distance(vWorldPos, uFirePos);
+      float fireGlow = uFire * exp(-fireD * 0.55) * (1.0 - smoothstep(3.2, 6.0, vWorldPos.y));
+      col += fireGlow * vec3(1.0, 0.62, 0.25) * 0.5;
+      float alpha = clamp(uOpacity + fres * 0.62 + (spec1 * 0.6 + spec2) * 0.7 + fireGlow * 0.12, 0.0, 0.95);
       gl_FragColor = vec4(col, alpha);
     }`,
 });
@@ -470,6 +485,53 @@ deco.add(beads);
 for (const pts of swagDefs) {
   const curve = new THREE.CatmullRomCurve3(pts);
   deco.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.013, 6), beadMat));
+}
+
+// twinkling fairy lights along the garland (the product's "twinkling lights")
+const twinks = [];
+{
+  const twMat = new THREE.SpriteMaterial({
+    map: glitterTex, color: 0xffd76a, transparent: true, opacity: 0.6,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  for (const pts of swagDefs) {
+    for (let i = 2; i < pts.length - 1; i += 3) {
+      const s = new THREE.Sprite(twMat.clone());
+      const base = 0.14 + Math.random() * 0.07;
+      s.scale.set(base, base, 1);
+      s.position.copy(pts[i]);
+      s.position.y -= 0.03;
+      s.renderOrder = 7;
+      deco.add(s);
+      twinks.push({ sprite: s, base, phase: Math.random() * Math.PI * 2, speed: 1.2 + Math.random() * 2.2 });
+    }
+  }
+}
+
+// sparse golden dust motes drifting around the globe — ambient magic
+const dustMotes = [];
+{
+  const dustMat = new THREE.SpriteMaterial({
+    map: glitterTex, color: 0xffe9b0, transparent: true, opacity: 0.2,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  for (let i = 0; i < 46; i++) {
+    const s = new THREE.Sprite(dustMat.clone());
+    const base = 0.05 + Math.random() * 0.09;
+    s.scale.set(base, base, 1);
+    s.renderOrder = 7;
+    scene.add(s);
+    dustMotes.push({
+      sprite: s, base,
+      r: 3.4 + Math.random() * 2.4,
+      a: Math.random() * Math.PI * 2,
+      y: 0.5 + Math.random() * 8.0,
+      spin: (Math.random() - 0.5) * 0.06,
+      rise: 0.05 + Math.random() * 0.12,
+      tw: 0.6 + Math.random() * 1.4,
+      phase: Math.random() * Math.PI * 2,
+    });
+  }
 }
 
 // --- teddy bear with red bow tie (front center, seated on tier 1) ---
@@ -828,10 +890,13 @@ for (const f of firs) {
 
 // --- campfire at the snowman's feet (the LED source) ---
 const fireGroup = new THREE.Group();
+const logMat = new THREE.MeshStandardMaterial({
+  color: 0x5d4030, roughness: 0.85, emissive: 0x000000, emissiveIntensity: 1.0,
+});
 {
-  // crossed logs
+  // crossed logs (they glow with embers when the light is on)
   for (let i = 0; i < 3; i++) {
-    const log = cyl(0.035, 0.045, 0.34, MAT.brown(), 0, 0.045, 0, fireGroup, 8);
+    const log = cyl(0.035, 0.045, 0.34, logMat, 0, 0.045, 0, fireGroup, 8);
     log.rotation.z = Math.PI / 2 - 0.12;
     log.rotation.y = (i / 3) * Math.PI * 2;
     log.position.y = 0.04 + i * 0.012;
@@ -844,23 +909,72 @@ const fireGroup = new THREE.Group();
     st.scale.y = 0.7;
   }
 }
+// layered flames: outer / mid / core, each flickering on its own rhythm
 const flameMat = new THREE.MeshStandardMaterial({
-  color: 0xff7b1c, emissive: 0xff8c2a, emissiveIntensity: 0.25,
-  roughness: 0.6, transparent: true, opacity: 0.95,
+  color: 0xff6a00, emissive: 0xff7a1a, emissiveIntensity: 0.25,
+  roughness: 0.6, transparent: true, opacity: 0.96, depthWrite: false,
 });
-const flame = cone(0.085, 0.30, flameMat, 0, 0.19, 0, fireGroup, 12);
-const flameCore = cone(0.045, 0.18, new THREE.MeshStandardMaterial({
-  color: 0xffd54f, emissive: 0xffe082, emissiveIntensity: 0.4, roughness: 0.5,
-}), 0, 0.14, 0, fireGroup, 10);
+const flameMidMat = new THREE.MeshStandardMaterial({
+  color: 0xff9d2a, emissive: 0xffa733, emissiveIntensity: 0.3,
+  roughness: 0.55, transparent: true, opacity: 0.97, depthWrite: false,
+});
+const flameCoreMat = new THREE.MeshStandardMaterial({
+  color: 0xffa733, emissive: 0xff9d2a, emissiveIntensity: 0.4,
+  roughness: 0.5, transparent: true, opacity: 1.0, depthWrite: false,
+});
+const flame = cone(0.13, 0.62, flameMat, 0, 0.34, 0, fireGroup, 14);
+const flameMid = cone(0.085, 0.40, flameMidMat, 0.008, 0.24, 0.008, fireGroup, 12);
+const flameCore = cone(0.045, 0.20, flameCoreMat, -0.004, 0.14, -0.004, fireGroup, 10);
+// bonfire tongues: smaller cones tilted around the core so the fire reads as
+// a multi-tongue campfire instead of one blob
+const tongueGroup = new THREE.Group();
+for (let i = 0; i < 4; i++) {
+  const a = (i / 4) * Math.PI * 2 + 0.45;
+  const h = 0.30 + (i % 2) * 0.14;
+  const t = cone(0.062, h, i % 2 ? flameMidMat : flameMat,
+    Math.cos(a) * 0.085, h / 2 + 0.05, Math.sin(a) * 0.085, tongueGroup, 10);
+  t.rotation.z = -Math.cos(a) * 0.30;
+  t.rotation.x = Math.sin(a) * 0.30;
+}
+fireGroup.add(tongueGroup);
 // glow sprite (blooms when lit)
 const glowMat = new THREE.SpriteMaterial({
   map: glitterTex, color: 0xffb347, transparent: true, opacity: 0.0,
   blending: THREE.AdditiveBlending, depthWrite: false,
 });
 const fireGlow = new THREE.Sprite(glowMat);
-fireGlow.scale.set(1.1, 1.1, 1);
-fireGlow.position.y = 0.22;
+fireGlow.scale.set(0.65, 0.65, 1);
+fireGlow.position.y = 0.26;
 fireGroup.add(fireGlow);
+// warm light pool on the snow around the fire
+const poolMat = new THREE.MeshBasicMaterial({
+  map: glitterTex, color: 0xff9d3c, transparent: true, opacity: 0.0,
+  blending: THREE.AdditiveBlending, depthWrite: false,
+});
+const firePool = new THREE.Mesh(new THREE.CircleGeometry(0.95, 28), poolMat);
+firePool.rotation.x = -Math.PI / 2;
+firePool.position.y = 0.055;
+fireGroup.add(firePool);
+// rising embers (additive points; fade in with the light)
+const EMBERS = 56;
+const emberPos = new Float32Array(EMBERS * 3);
+const emberData = [];
+for (let i = 0; i < EMBERS; i++) {
+  emberData.push({
+    x: (Math.random() - 0.5) * 0.22, z: (Math.random() - 0.5) * 0.22,
+    y: Math.random() * 0.9, vy: 0.35 + Math.random() * 0.55,
+    phase: Math.random() * Math.PI * 2, sway: 0.1 + Math.random() * 0.2,
+  });
+}
+const emberGeo = new THREE.BufferGeometry();
+emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPos, 3));
+const emberMat = new THREE.PointsMaterial({
+  map: glitterTex, color: 0xff7030, size: 0.13, transparent: true, opacity: 0.0,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+});
+const embers = new THREE.Points(emberGeo, emberMat);
+embers.frustumCulled = false;
+fireGroup.add(embers);
 fireGroup.position.set(0.18, CFG.floorY + 0.06, 1.12);
 interior.add(fireGroup);
 
@@ -919,6 +1033,7 @@ const glitterMat = new THREE.ShaderMaterial({
     uTime: { value: 0 },
     uPixelRatio: { value: renderer.getPixelRatio() },
     uBright: { value: 0.85 },
+    uWarm: { value: 0.0 },
   },
   transparent: true,
   depthWrite: false,
@@ -939,10 +1054,12 @@ const glitterMat = new THREE.ShaderMaterial({
   fragmentShader: /* glsl */`
     uniform sampler2D uMap;
     uniform float uBright;
+    uniform float uWarm;
     varying float vTw;
     void main() {
       vec4 tex = texture2D(uMap, gl_PointCoord);
-      gl_FragColor = vec4(vec3(1.0, 0.99, 0.96) * tex.rgb * uBright, tex.a * vTw * 0.9);
+      vec3 tint = mix(vec3(1.0, 0.99, 0.96), vec3(1.0, 0.90, 0.76), uWarm);
+      gl_FragColor = vec4(tint * tex.rgb * uBright, tex.a * vTw * 0.9);
     }`,
 });
 const glitterPoints = new THREE.Points(glitterGeo, glitterMat);
@@ -1024,6 +1141,42 @@ function updateGlitter(dt, time) {
   }
 }
 
+function updateFireFx(dt, time) {
+  // embers rise, sway and fade; they respawn at the fire
+  const lit = State.lightOn;
+  emberMat.opacity += ((lit ? 0.95 : 0.0) - emberMat.opacity) * Math.min(1, dt * 3);
+  if (emberMat.opacity > 0.02) {
+    for (let i = 0; i < EMBERS; i++) {
+      const e = emberData[i];
+      e.y += e.vy * dt;
+      if (e.y > 1.25) {
+        e.y = 0.02;
+        e.x = (Math.random() - 0.5) * 0.22;
+        e.z = (Math.random() - 0.5) * 0.22;
+      }
+      emberPos[i * 3] = e.x + Math.sin(time * 2.2 + e.phase) * e.sway * e.y;
+      emberPos[i * 3 + 1] = e.y;
+      emberPos[i * 3 + 2] = e.z + Math.cos(time * 1.7 + e.phase) * e.sway * e.y * 0.6;
+    }
+    emberGeo.attributes.position.needsUpdate = true;
+  }
+  // garland fairy lights twinkle (brighter at night)
+  for (const t of twinks) {
+    const p = 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(time * t.speed + t.phase));
+    t.sprite.material.opacity = p * (State.night ? 1.0 : 0.75);
+    const s = t.base * (0.8 + 0.4 * p);
+    t.sprite.scale.set(s, s, 1);
+  }
+  // golden dust motes drift slowly around the globe
+  for (const d of dustMotes) {
+    d.a += d.spin * dt;
+    d.y += d.rise * dt;
+    if (d.y > 8.6) d.y = 0.6;
+    d.sprite.position.set(Math.cos(d.a) * d.r, d.y, Math.sin(d.a) * d.r);
+    d.sprite.material.opacity = d.base * (0.5 + 0.5 * Math.sin(time * d.tw + d.phase));
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Table / ground shadow catcher
 // ---------------------------------------------------------------------------
@@ -1049,7 +1202,7 @@ if (bloomMode !== 'off') {
   const scale = bloomMode === 'half' ? 0.5 : 1.0;
   bloomPass = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth * scale, window.innerHeight * scale),
-    0.55, 0.45, 0.82);
+    0.5, 0.45, 1.0);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
 }
@@ -1158,12 +1311,18 @@ const State = {
 
 function setLight(on) {
   State.lightOn = on;
-  ledLight.intensity = on ? 2.6 : 0.0;
-  ledFill.intensity = on ? 0.65 : 0.0;
-  flameMat.emissiveIntensity = on ? 2.1 : 0.25;
-  flameCore.material.emissiveIntensity = on ? 3.0 : 0.4;
-  glowMat.opacity = on ? 0.85 : 0.0;
-  glitterMat.uniforms.uBright.value = on ? 1.0 : 0.85;
+  ledLight.intensity = on ? 4.0 : 0.0;
+  ledFill.intensity = on ? 1.0 : 0.0;
+  ledFire2.intensity = on ? 1.0 : 0.0;
+  flameMat.emissiveIntensity = on ? 0.85 : 0.25;
+  flameMidMat.emissiveIntensity = on ? 0.95 : 0.3;
+  flameCoreMat.emissiveIntensity = on ? 1.05 : 0.4;
+  glowMat.opacity = on ? 0.12 : 0.0;
+  poolMat.opacity = on ? 0.20 : 0.0;
+  logMat.emissive.setHex(on ? 0x5a1e05 : 0x000000);
+  logMat.emissiveIntensity = on ? 0.9 : 0.0;
+  domeUniforms.uFire.value = on ? 1.0 : 0.0;
+  glitterMat.uniforms.uWarm.value = on ? 1.0 : 0.0;
   document.getElementById('switch').dataset.pos = State.switchPos;
 }
 
@@ -1182,6 +1341,21 @@ function setSwitch(pos) {
     if (!Music.playing) Music.playSong(Music.songIndex);
     UI.updateNowPlaying();
   }
+  updateHint();
+}
+
+// The real globe's light only comes on in the ON switch position (MUSIC = music
+// only). Nudge the user when night mode is on but the fire is dark.
+function updateHint() {
+  const hint = document.getElementById('hint');
+  if (!hint) return;
+  if (State.night && !State.lightOn) {
+    hint.textContent = '✨ flip the switch to ON to light the campfire';
+    hint.style.color = '#ffd76a';
+  } else {
+    hint.textContent = 'Tap the globe to swirl the snow ✨ · drag to orbit · scroll to zoom';
+    hint.style.color = '';
+  }
 }
 
 function setNight(night) {
@@ -1191,11 +1365,12 @@ function setNight(night) {
   key.intensity = e.key;
   rim.intensity = e.rim;
   amb.intensity = e.amb;
-  scene.background = makeGradientTexture(e.bgTop, e.bgBot);
-  if (bloomPass) bloomPass.strength = night ? 0.62 : 0.55;
+  paintBackground(e.bgTop, e.bgBot);
+  if (bloomPass) bloomPass.strength = night ? 0.55 : 0.5;
   const btn = document.getElementById('btn-day');
   btn.textContent = night ? '☀️ Day' : '🌙 Night';
   btn.classList.toggle('on', night);
+  updateHint();
 }
 
 // ---------------------------------------------------------------------------
@@ -1326,13 +1501,23 @@ function animate() {
   updateGlitter(dt, time);
   glitterMat.uniforms.uTime.value = time;
 
-  // campfire flicker
+  // campfire flicker — layered flames, each on its own rhythm
   const flick = 0.85 + 0.15 * Math.sin(time * 13.7) + 0.08 * Math.sin(time * 31.3);
-  flame.scale.set(1, flick, 1);
-  flameCore.scale.set(1, 0.9 + 0.2 * Math.sin(time * 17.1), 1);
+  const flick2 = 0.8 + 0.2 * Math.sin(time * 17.1 + 1.3) + 0.1 * Math.sin(time * 27.7);
+  const flick3 = 0.75 + 0.25 * Math.sin(time * 21.3 + 2.1);
+  flame.scale.set(0.95 + 0.1 * flick2, flick, 0.95 + 0.1 * flick2);
+  flame.rotation.y = time * 0.7;
+  flameMid.scale.set(1, 0.9 + 0.2 * flick3, 1);
+  flameMid.rotation.y = -time * 1.1;
+  flameCore.scale.set(1, 0.85 + 0.3 * Math.sin(time * 25.9), 1);
+  tongueGroup.scale.y = 0.9 + 0.14 * Math.sin(time * 9.3 + 0.7);
+  tongueGroup.rotation.y = time * 0.55;
+  updateFireFx(dt, time);
   if (State.lightOn) {
-    ledLight.intensity = 2.6 * flick;
-    glowMat.opacity = 0.7 + 0.25 * flick;
+    ledLight.intensity = 4.0 * flick;
+    ledFire2.intensity = 1.0 * flick2;
+    glowMat.opacity = 0.09 + 0.05 * flick;
+    poolMat.opacity = 0.16 + 0.05 * flick3;
   }
 
   // dome shader camera position

@@ -1582,8 +1582,13 @@ function setSwitch(pos, opts = {}) {
 function updateHint() {
   const hint = document.getElementById('hint');
   if (!hint) return;
+  const audioBlocked = State.switchPos !== 'OFF' &&
+    (!Music.ctx || Music.ctx.state !== 'running');
   if (State.night && !State.lightOn) {
     hint.textContent = '✨ flip the switch to ON to light the campfire';
+    hint.style.color = '#ffd76a';
+  } else if (audioBlocked) {
+    hint.textContent = '🔊 tap anywhere to start the music';
     hint.style.color = '#ffd76a';
   } else {
     hint.textContent = 'Tap the globe to swirl the snow ✨ · drag to orbit · scroll to zoom';
@@ -1828,13 +1833,17 @@ setSwitch('ON', { silent: true });
 // and the first gesture below starts it cleanly.
 Music.ensureCtx();
 if (Music.ctx && Music.ctx.state === 'running') Music.playSong(Music.songIndex);
+updateHint();
 
 function resumeMusicOnGesture() {
   window.removeEventListener('pointerdown', resumeMusicOnGesture);
   window.removeEventListener('keydown', resumeMusicOnGesture);
-  if (State.switchPos === 'OFF') return;
+  if (State.switchPos === 'OFF') { updateHint(); return; }
   if (Music.ctx && Music.ctx.state === 'suspended') {
-    Music.ctx.resume().catch(() => {});
+    // hint flips back to normal once the context is actually running
+    Music.ctx.resume().then(updateHint, () => {});
+  } else {
+    updateHint();
   }
   if (!Music.playing) Music.playSong(Music.songIndex);
 }

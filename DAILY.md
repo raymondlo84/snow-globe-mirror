@@ -1,0 +1,79 @@
+# Daily improvement automation — snow-globe-mirror
+
+This repo improves itself daily via a Hermes cron job ("snow-globe-mirror
+daily improvement", 9:00 AM). This file is the job's instruction sheet —
+keep it current as the project evolves.
+
+## Mission
+
+Make the demo better every day — ONE focused, verified improvement per run.
+Never break what already works.
+
+## Workflow (each run)
+
+1. **Orient**: `cd ~/Desktop/snow-globe-mirror && git pull --rebase origin
+   master && git log --oneline -5 && ls -d day*/`. Read this file + the
+   README + your own previous run notes (the job has continuity) to see what
+   was improved last time; pick a DIFFERENT next improvement.
+2. **Pick ONE improvement**, rotating categories (never repeat the same one
+   twice running):
+   - product fidelity vs the official photos (proportions, decorations, materials)
+   - magic/charm (lighting, particles, effects)
+   - UX (controls, hints, accessibility)
+   - performance
+   - code robustness
+   Keep it small and verifiable — no rewrites.
+3. **Day-versioning**: run `./new-version.sh` (stamps the next `dayN` folder,
+   repoints `latest`). Edit ONLY inside the new day folder
+   (`dayN/src/main.js`, `dayN/index.html`).
+4. **Verify before any push** — all must pass:
+   a. `node --check dayN/src/main.js`
+   b. Server: `curl -s -o /dev/null -w '%{http_code}' http://localhost:8473/`
+      — if not 200, start `python3 serve.py` as a background process.
+   c. Headless Chrome: `curl -s http://127.0.0.1:9333/json/version` — if it
+      fails, start as a background process:
+      `google-chrome --headless=new --remote-debugging-port=9333 --no-sandbox
+      --enable-unsafe-swiftshader --use-angle=swiftshader --disable-dev-shm-usage
+      --user-data-dir=/tmp/cdp-debug-sgm`
+      and wait ~5s.
+   d. `python3 scripts/verify_probe.py` — must print `booted: True`,
+      `errs: []`, 8 songs, no CDP exceptions.
+   e. If music/switch behavior changed: `python3 scripts/test_audio_gestures.py`
+      — phase 1 music off + ctx none; phase 3 toggle click = running +
+      408 oscillators; phase 4 toggle off = stopped.
+   f. If visuals changed: `python3 scripts/capture_gallery.py`, then inspect
+      the new screenshots with vision_analyze to confirm the improvement
+      landed and nothing regressed.
+5. **Commit + push ONLY after every check passes**:
+   `git add -A && git -c user.email=agent@local -c user.name=agent commit -m
+   'dayN: <one-line improvement>' && git push origin master`
+   - If push fails with `could not read Username for 'https://github.com'`:
+     run `git config --global --unset-all credential.https://github.com.helper`
+     and push again. The `~/.git-credentials` store helper is the working
+     auth on this machine; gh CLI auth is BROKEN — never run `gh auth setup-git`.
+6. **Final response**: report the improvement, the verification results, and
+   the commit hash. If any check failed and you cannot fix it, DO NOT push —
+   report the blocker instead.
+
+## Hard constraints (user's explicit decisions — never regress)
+
+- Boots in **night mode** with 💡 **LIGHT on** by default; 🎵 **MUSIC off**
+  by default (flipping it on is a click gesture, so audio starts immediately
+  — no autoplay attempt at load).
+- **LIGHT and MUSIC are independent toggles** (the product's 3-position
+  switch was deliberately split at the user's request).
+- **8-song cycle**: Jingle Bells, We Wish You A Merry Christmas, Silent Night,
+  Deck The Halls, Joy To The World, The First Noel, Hark! The Herald Angels
+  Sing, Oh Christmas Tree. Melodies are verified data — do NOT change note
+  values.
+- Keep the **faithful product-replica look**: snowman + two children + firs +
+  campfire inside the dome; frilled tiered tree base with gold garland,
+  teddy bear, bells, gift, star, candy cane, baubles.
+- **Day folders are immutable snapshots**; the `latest` symlink always points
+  to the newest day.
+
+## Verification harness (scripts/)
+
+- `verify_probe.py` — boot + state + music + shake check via CDP
+- `capture_gallery.py` — 9-shot feature gallery (screenshots/)
+- `test_audio_gestures.py` — trusted-click audio-path test (4 phases)

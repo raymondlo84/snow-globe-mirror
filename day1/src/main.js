@@ -46,14 +46,14 @@ const CFG = {
   domeCY: 4.8,          // dome center height -> top at 7.75"
   baseTopY: 3.3,        // where the dome seats
   floorY: 3.32,         // interior snow floor
-  glitterCount: 2400,   // desktop
+  glitterCount: 3000,   // desktop
   flakeCount: 34,       // bigger snowflake sprites
   secPerBeat: [0.36, 0.40, 0.52, 0.38, 0.46, 0.44, 0.42, 0.48],
 };
 
 const IS_MOBILE = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
   /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-if (IS_MOBILE) { CFG.glitterCount = 750; CFG.flakeCount = 14; }
+if (IS_MOBILE) { CFG.glitterCount = 900; CFG.flakeCount = 14; }
 
 // URL params (work on EVERY platform — never gate these behind IS_MOBILE)
 const Q = new URLSearchParams(location.search);
@@ -71,6 +71,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = !IS_MOBILE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.info.autoReset = false;   // manual reset in animate() for true per-frame stats
 
 const scene = new THREE.Scene();
 
@@ -78,7 +79,7 @@ const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerH
 camera.position.set(0, 5.0, 12.6);
 
 const controls = new OrbitControls(camera, canvas);
-controls.target.set(0, 4.2, 0);
+controls.target.set(0, 3.9, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.minDistance = 6.5;
@@ -281,8 +282,8 @@ const MAT = {
   darkRed: (rough = 0.5) => new THREE.MeshStandardMaterial({ color: 0x9e1b1b, roughness: rough }),
   green: (rough = 0.7) => new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: rough }),
   darkGreen: (rough = 0.75) => new THREE.MeshStandardMaterial({ color: 0x1b5e20, roughness: rough }),
-  gold: () => new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.28, metalness: 0.85, emissive: 0x3a2c07, emissiveIntensity: 0.35 }),
-  silver: () => new THREE.MeshStandardMaterial({ color: 0xd8dce2, roughness: 0.22, metalness: 0.9 }),
+  gold: () => new THREE.MeshStandardMaterial({ color: 0xdcb545, roughness: 0.32, metalness: 0.55, emissive: 0x6a5212, emissiveIntensity: 0.55 }),
+  silver: () => new THREE.MeshStandardMaterial({ color: 0xe8ecf2, roughness: 0.28, metalness: 0.55, emissive: 0x30363e, emissiveIntensity: 0.4 }),
   black: (rough = 0.45) => new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: rough }),
   skin: () => new THREE.MeshStandardMaterial({ color: 0xf5d0b0, roughness: 0.75 }),
   tan: () => new THREE.MeshStandardMaterial({ color: 0xd7b98e, roughness: 0.85 }),
@@ -318,7 +319,7 @@ scene.add(domeGroup);
 const domeUniforms = {
   uCamPos: { value: new THREE.Vector3() },
   uTint: { value: new THREE.Color(0xbfd8e8) },
-  uOpacity: { value: 0.055 },
+  uOpacity: { value: 0.075 },
 };
 const domeMat = new THREE.ShaderMaterial({
   uniforms: domeUniforms,
@@ -345,7 +346,7 @@ const domeMat = new THREE.ShaderMaterial({
       vec3 V = normalize(uCamPos - vWorldPos);
       // clamp BEFORE pow — negative-base pow is NaN on fast-math mobile GPUs
       float NdV = clamp(dot(N, V), 0.0, 1.0);
-      float fres = pow(1.0 - NdV, 3.0);
+      float fres = pow(1.0 - NdV, 2.6);
       vec3 L1 = normalize(vec3(0.55, 0.85, 0.5));
       vec3 H1 = normalize(L1 + V);
       float spec1 = pow(clamp(dot(N, H1), 0.0, 1.0), 110.0);
@@ -356,8 +357,8 @@ const domeMat = new THREE.ShaderMaterial({
       vec3 irid = 0.5 + 0.5 * cos(6.28318 * (fres * 1.4 + vec3(0.0, 0.33, 0.67)));
       vec3 col = uTint * 0.35
                + fres * mix(vec3(0.85, 0.92, 1.0), irid, 0.30) * 0.85
-               + (spec1 + spec2) * vec3(1.0, 0.98, 0.92);
-      float alpha = clamp(uOpacity + fres * 0.5 + (spec1 + spec2) * 0.7, 0.0, 0.92);
+               + (spec1 * 0.8 + spec2) * vec3(1.0, 0.98, 0.92);
+      float alpha = clamp(uOpacity + fres * 0.62 + (spec1 + spec2) * 0.7, 0.0, 0.92);
       gl_FragColor = vec4(col, alpha);
     }`,
 });
@@ -391,7 +392,7 @@ function tierGeometry(topR, botR, h, scallops, seed) {
     if (r < 1e-4) continue;
     const th = Math.atan2(z, x);
     const w = 1 - (y + h / 2) / h;              // 1 at bottom rim, 0 at top
-    const scallop = 1 + 0.055 * Math.sin(scallops * th + seed) * w * w;
+    const scallop = 1 + 0.045 * Math.sin(scallops * th + seed) * w * w;
     const needle = 1 + 0.018 * Math.sin(23 * th + 6.5 * y + seed * 3.1) * w;
     const s = scallop * needle;
     pos.setX(i, x * s);
@@ -434,22 +435,27 @@ scene.add(deco);
 const beadGeo = new THREE.SphereGeometry(0.045, 10, 8);
 const beadMat = MAT.gold();
 const beadTransforms = [];
-function addSwag(r0, y0, a0, a1, sag, n = 13) {
+const swagDefs = [];
+function addSwag(r0, y0, a0, a1, sag, n = 17) {
+  const pts = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     const a = a0 + (a1 - a0) * t;
     const drop = Math.sin(Math.PI * t) * sag;
     const r = r0 + 0.06;
-    beadTransforms.push({ x: Math.cos(a) * r, y: y0 - drop, z: Math.sin(a) * r });
+    const p = { x: Math.cos(a) * r, y: y0 - drop, z: Math.sin(a) * r };
+    beadTransforms.push(p);
+    pts.push(new THREE.Vector3(p.x, p.y, p.z));
   }
+  swagDefs.push(pts);
 }
 // swags around each tier (front arcs + sides)
-addSwag(3.05, 1.42, -0.4, 1.1, 0.34); addSwag(3.05, 1.42, 1.5, 3.0, 0.34);
-addSwag(3.05, 1.42, 3.4, 4.9, 0.34); addSwag(3.05, 1.42, 5.2, 5.9, 0.34);
-addSwag(2.72, 2.38, 0.2, 1.6, 0.30); addSwag(2.72, 2.38, 2.1, 3.6, 0.30);
-addSwag(2.72, 2.38, 4.0, 5.6, 0.30);
-addSwag(2.48, 3.22, 0.6, 2.2, 0.26); addSwag(2.48, 3.22, 3.0, 4.6, 0.26);
-addSwag(2.48, 3.22, 5.0, 5.8, 0.26);
+addSwag(2.80, 1.42, -0.4, 1.1, 0.34); addSwag(2.80, 1.42, 1.5, 3.0, 0.34);
+addSwag(2.80, 1.42, 3.4, 4.9, 0.34); addSwag(2.80, 1.42, 5.2, 5.9, 0.34);
+addSwag(2.52, 2.38, 0.2, 1.6, 0.30); addSwag(2.52, 2.38, 2.1, 3.6, 0.30);
+addSwag(2.52, 2.38, 4.0, 5.6, 0.30);
+addSwag(2.31, 3.22, 0.6, 2.2, 0.26); addSwag(2.31, 3.22, 3.0, 4.6, 0.26);
+addSwag(2.31, 3.22, 5.0, 5.8, 0.26);
 const beads = new THREE.InstancedMesh(beadGeo, beadMat, beadTransforms.length);
 {
   const m4 = new THREE.Matrix4();
@@ -460,6 +466,11 @@ const beads = new THREE.InstancedMesh(beadGeo, beadMat, beadTransforms.length);
 }
 beads.instanceMatrix.needsUpdate = true;
 deco.add(beads);
+// thin gold string through each swag so beads read as a garland, not floaters
+for (const pts of swagDefs) {
+  const curve = new THREE.CatmullRomCurve3(pts);
+  deco.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.013, 6), beadMat));
+}
 
 // --- teddy bear with red bow tie (front center, seated on tier 1) ---
 function makeBear() {
@@ -486,13 +497,13 @@ function makeBear() {
   return g;
 }
 const bear = makeBear();
-bear.position.set(0.28, 1.42, 2.62);
+bear.position.set(0.30, 1.45, 2.75);
 bear.rotation.y = -0.12;
 deco.add(bear);
 
 // --- white ornament ball with red diagonal stitching ---
 const stripedBall = mesh(new THREE.SphereGeometry(0.26, 28, 20),
-  new THREE.MeshStandardMaterial({ map: stripeTex, roughness: 0.25 }), -1.05, 1.62, 2.45, deco);
+  new THREE.MeshStandardMaterial({ map: stripeTex, roughness: 0.25 }), -1.20, 1.62, 2.79, deco);
 stripedBall.rotation.z = 0.4;
 
 // --- red gift box with gold bow ---
@@ -510,7 +521,8 @@ function makeGift() {
   return g;
 }
 const gift = makeGift();
-gift.position.set(-1.95, 1.28, 2.05);
+gift.position.set(-2.16, 0.95, 2.41);
+gift.scale.set(1.25, 1.25, 1.25);
 gift.rotation.y = 0.5;
 deco.add(gift);
 
@@ -536,7 +548,7 @@ const rb1 = mesh(new THREE.TorusGeometry(0.06, 0.02, 8, 16), MAT.red(0.5), -0.05
 const rb2 = mesh(new THREE.TorusGeometry(0.06, 0.02, 8, 16), MAT.red(0.5), 0.05, 0.26, 0, bells);
 rb1.rotation.set(Math.PI / 2.2, 0.4, 0); rb2.rotation.set(Math.PI / 2.2, -0.4, 0);
 sphere(0.028, MAT.darkRed(0.5), 0, 0.26, 0.01, bells);
-bells.position.set(0.62, 2.62, 1.95);
+bells.position.set(0.77, 2.95, 2.45);
 bells.rotation.y = -0.3;
 deco.add(bells);
 
@@ -553,7 +565,7 @@ function starShape(outer, inner, points = 5) {
   return s;
 }
 const starGeo = new THREE.ExtrudeGeometry(starShape(0.24, 0.10), { depth: 0.05, bevelEnabled: false });
-const star = mesh(starGeo, MAT.silver(), -1.75, 2.55, 1.75, deco);
+const star = mesh(starGeo, MAT.silver(), -1.88, 2.60, 1.88, deco);
 star.rotation.set(0.2, 0.6, 0.15);
 
 // --- candy cane ---
@@ -566,18 +578,18 @@ star.rotation.set(0.2, 0.6, 0.15);
   }
   const curve = new THREE.CatmullRomCurve3(pts);
   const cane = mesh(new THREE.TubeGeometry(curve, 40, 0.045, 10), 
-    new THREE.MeshStandardMaterial({ map: caneTex, roughness: 0.35 }), 2.05, 1.75, 1.55, deco);
+    new THREE.MeshStandardMaterial({ map: caneTex, roughness: 0.35 }), 2.27, 1.75, 1.71, deco);
   cane.rotation.set(0.25, -0.4, -0.5);
 }
 
 // --- scattered baubles ---
 const baubles = [
-  { c: 0xc2185b, p: [-0.75, 2.05, 2.30], r: 0.15 },   // magenta
-  { c: 0x1976d2, p: [1.62, 2.30, 1.75], r: 0.16 },    // blue
-  { c: 0xe64a19, p: [0.95, 2.95, 1.80], r: 0.13 },    // orange
-  { c: 0xc62828, p: [-2.15, 1.75, 1.45], r: 0.17 },   // red
-  { c: 0x00897b, p: [2.30, 1.45, 1.10], r: 0.15 },    // teal
-  { c: 0xf6f2ea, p: [-1.35, 2.85, 1.55], r: 0.12 },   // white
+  { c: 0xc2185b, p: [-0.88, 2.05, 2.62], r: 0.15 },   // magenta
+  { c: 0x1976d2, p: [1.83, 2.30, 1.98], r: 0.16 },    // blue
+  { c: 0xe64a19, p: [1.18, 2.95, 2.23], r: 0.13 },    // orange
+  { c: 0xc62828, p: [-2.42, 1.75, 1.63], r: 0.17 },   // red
+  { c: 0x00897b, p: [2.64, 1.45, 1.26], r: 0.15 },    // teal
+  { c: 0xf6f2ea, p: [-1.74, 2.85, 1.96], r: 0.12 },   // white
 ];
 for (const b of baubles) {
   const m = sphere(b.r, new THREE.MeshStandardMaterial({ color: b.c, roughness: 0.15, metalness: 0.25 }),
@@ -600,11 +612,11 @@ scene.add(interior);
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
     const r = Math.hypot(x, z);
     const bump = 0.10 * Math.sin(x * 2.1 + 0.8) * Math.cos(z * 1.7 - 0.4) * (1 - r / 2.4);
-    pos.setY(i, y * 0.34 + bump);
+    pos.setY(i, y * 0.14 + bump);
   }
   geo.computeVertexNormals();
   const mound = mesh(geo, new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: 0.9, map: snowTex }),
-    0, CFG.floorY - 0.06, 0, interior, 48);
+    0, 3.10, 0, interior, 48);
   mound.receiveShadow = !IS_MOBILE;
 }
 
@@ -758,7 +770,7 @@ function makeChild(opts) {
 const girl = makeChild({
   coat: MAT.red(0.55), hatMat: MAT.red(0.55), hatTrim: MAT.white(0.8),
   scarf: MAT.white(0.7), pants: MAT.darkRed(0.6), boots: MAT.black(0.4),
-  hair: MAT.brown(), reachSide: -1, height: 1.38, mitten: MAT.white(0.7),
+  hair: MAT.brown(), reachSide: -1, height: 1.46, mitten: MAT.white(0.7),
 });
 girl.position.set(-1.02, CFG.floorY + 0.05, 0.62);
 girl.rotation.y = 0.85;    // face the snowman
@@ -768,7 +780,7 @@ interior.add(girl);
 const boy = makeChild({
   coat: MAT.blue(0.55), hatMat: MAT.red(0.55), hatTrim: MAT.white(0.8), hat: 'santa',
   scarf: MAT.darkRed(0.55), pants: MAT.gray(), boots: MAT.black(0.4),
-  hair: MAT.brown(), reachSide: 1, height: 1.44, mitten: MAT.blue(0.5),
+  hair: MAT.brown(), reachSide: 1, height: 1.52, mitten: MAT.blue(0.5),
 });
 boy.position.set(1.05, CFG.floorY + 0.05, 0.55);
 boy.rotation.y = -0.8;     // face the snowman
@@ -787,7 +799,7 @@ function makeFir(h, r) {
     // vertex-color gradient: green at bottom -> white (snow) at tip
     const pos = geo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
-    const cGreen = new THREE.Color(0x1e5c22), cSnow = new THREE.Color(0xeef2f4);
+    const cGreen = new THREE.Color(0x35823a), cSnow = new THREE.Color(0xeef2f4);
     for (let v = 0; v < pos.count; v++) {
       const y = pos.getY(v);
       const tY = THREE.MathUtils.clamp((y / lh) + 0.5, 0, 1);
@@ -846,7 +858,7 @@ const glowMat = new THREE.SpriteMaterial({
   blending: THREE.AdditiveBlending, depthWrite: false,
 });
 const fireGlow = new THREE.Sprite(glowMat);
-fireGlow.scale.set(1.4, 1.4, 1);
+fireGlow.scale.set(1.1, 1.1, 1);
 fireGlow.position.y = 0.22;
 fireGroup.add(fireGlow);
 fireGroup.position.set(0.18, CFG.floorY + 0.06, 1.12);
@@ -885,7 +897,7 @@ function resetGlitter(i, initial) {
     ? minY + Math.random() * (maxY - minY)
     : maxY - Math.random() * 0.4;
   const rMax = FLOOR_R_AT(y) * 0.94;
-  const r = Math.sqrt(Math.random()) * Math.max(0.05, rMax);
+  const r = Math.sqrt(Math.random()) * Math.max(0.05, FLOOR_R_AT(y) * 0.92);
   const a = Math.random() * Math.PI * 2;
   glitter.pos[i * 3] = Math.cos(a) * r;
   glitter.pos[i * 3 + 1] = y;
@@ -893,7 +905,7 @@ function resetGlitter(i, initial) {
   glitter.angle[i] = a;
   glitter.radius[i] = r;
   glitter.phase[i] = Math.random();
-  glitter.size[i] = 0.5 + Math.random() * 1.6;
+  glitter.size[i] = 0.45 + Math.random() * 1.15;
   glitter.vel[i] = 0.10 + Math.random() * 0.22;   // settle speed
 }
 
@@ -921,7 +933,7 @@ const glitterMat = new THREE.ShaderMaterial({
       vec4 mv = modelViewMatrix * vec4(position, 1.0);
       float tw = 0.6 + 0.4 * sin(uTime * (1.2 + aPhase * 2.4) + aPhase * 43.0);
       vTw = tw;
-      gl_PointSize = aSize * uPixelRatio * (150.0 / -mv.z) * (0.75 + 0.5 * tw);
+      gl_PointSize = aSize * uPixelRatio * (46.0 / -mv.z) * (0.7 + 0.45 * tw);
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: /* glsl */`
@@ -946,7 +958,7 @@ const flakes = [];
   });
   for (let i = 0; i < CFG.flakeCount; i++) {
     const s = new THREE.Sprite(flakeMatBase.clone());
-    const sc = 0.10 + Math.random() * 0.14;
+    const sc = 0.075 + Math.random() * 0.10;
     s.scale.set(sc, sc, 1);
     s.renderOrder = 6;
     s.userData = {
@@ -984,7 +996,7 @@ function updateGlitter(dt, time) {
       continue;
     }
     // keep inside the sphere
-    const rMax = FLOOR_R_AT(y) * 0.95;
+    const rMax = FLOOR_R_AT(y) * 0.92;
     let r = glitter.radius[i];
     if (r > rMax) { r = rMax; glitter.radius[i] = r; }
     const a = glitter.angle[i];
@@ -1147,8 +1159,8 @@ const State = {
 function setLight(on) {
   State.lightOn = on;
   ledLight.intensity = on ? 2.6 : 0.0;
-  ledFill.intensity = on ? 1.1 : 0.0;
-  flameMat.emissiveIntensity = on ? 2.6 : 0.25;
+  ledFill.intensity = on ? 0.65 : 0.0;
+  flameMat.emissiveIntensity = on ? 2.1 : 0.25;
   flameCore.material.emissiveIntensity = on ? 3.0 : 0.4;
   glowMat.opacity = on ? 0.85 : 0.0;
   glitterMat.uniforms.uBright.value = on ? 1.0 : 0.85;
@@ -1180,7 +1192,7 @@ function setNight(night) {
   rim.intensity = e.rim;
   amb.intensity = e.amb;
   scene.background = makeGradientTexture(e.bgTop, e.bgBot);
-  if (bloomPass) bloomPass.strength = night ? 0.75 : 0.55;
+  if (bloomPass) bloomPass.strength = night ? 0.62 : 0.55;
   const btn = document.getElementById('btn-day');
   btn.textContent = night ? '☀️ Day' : '🌙 Night';
   btn.classList.toggle('on', night);
@@ -1327,6 +1339,7 @@ function animate() {
   domeUniforms.uCamPos.value.copy(camera.position);
 
   controls.update();
+  renderer.info.reset();
   if (composer) composer.render();
   else renderer.render(scene, camera);
 

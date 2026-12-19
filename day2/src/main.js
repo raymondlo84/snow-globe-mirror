@@ -102,7 +102,7 @@ if (Q.has('cam')) {
 // Environment: day / night ambience (the product photos show both)
 // ---------------------------------------------------------------------------
 const ENV = {
-  night: param('night') === '1',
+  night: param('night', '1') === '1',   // night is the default look; ?night=0 for day
   day: {
     bgTop: new THREE.Color(0x2a3550), bgBot: new THREE.Color(0x0d1120),
     hemi: 0.55, key: 1.15, rim: 0.5, amb: 0.28,
@@ -1537,7 +1537,7 @@ const Music = {
 // Switch state machine — OFF / MUSIC / ON exactly like the product
 // ---------------------------------------------------------------------------
 const State = {
-  switchPos: 'OFF',   // always start OFF; the user flips the switch
+  switchPos: 'OFF',   // boot applies 'ON' — see the Boot section
   lightOn: false,
   night: ENV.night,
 };
@@ -1559,7 +1559,7 @@ function setLight(on) {
   document.getElementById('switch').dataset.pos = State.switchPos;
 }
 
-function setSwitch(pos) {
+function setSwitch(pos, opts = {}) {
   State.switchPos = pos;
   document.getElementById('switch').dataset.pos = pos;
   document.querySelectorAll('#switch .det').forEach(d => d.classList.remove('active'));
@@ -1571,7 +1571,7 @@ function setSwitch(pos) {
     UI.updateNowPlaying();
   } else {
     setLight(pos === 'ON');
-    if (!Music.playing) Music.playSong(Music.songIndex);
+    if (!opts.silent && !Music.playing) Music.playSong(Music.songIndex);
     UI.updateNowPlaying();
   }
   updateHint();
@@ -1817,12 +1817,25 @@ if (Q.has('ff')) {
 }
 
 UI.init();
+
+// Default state: night ambience + switch ON (campfire lit, glitter warm).
+// Music can't autoplay (browser policy) — the first user gesture starts it.
+setNight(ENV.night);
+setSwitch('ON', { silent: true });
+function resumeMusicOnGesture() {
+  if (State.switchPos !== 'OFF' && !Music.playing) Music.playSong(Music.songIndex);
+  window.removeEventListener('pointerdown', resumeMusicOnGesture);
+  window.removeEventListener('keydown', resumeMusicOnGesture);
+}
+window.addEventListener('pointerdown', resumeMusicOnGesture);
+window.addEventListener('keydown', resumeMusicOnGesture);
+
 animate();
 
 // debug / verification hook
 window.__mirror = {
   booted: true,
-  version: 'day1',
+  version: 'day2',
   scene, renderer, camera, controls,
   state: State,
   music: Music,

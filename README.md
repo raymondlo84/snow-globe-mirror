@@ -37,6 +37,10 @@ Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
 python3 serve.py          # http://localhost:8473 (no-cache)
 ```
 
+Starts in **night mode with the switch ON** (campfire lit, glitter warm).
+Music can't autoplay (browser policy) — the first tap/click/key starts the
+music box; the switch and Night button still toggle everything.
+
 ES modules + import map; three.js r169 vendored in `node_modules/three`.
 No build step.
 
@@ -51,4 +55,4 @@ No build step.
 
 `window.__mirror` (scene, state, shake(), setSwitch(), setNight(), songs).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off`
-`?night=1` `?aa=off`.
+`?night=0` (day mode; night is the default) `?aa=off`.

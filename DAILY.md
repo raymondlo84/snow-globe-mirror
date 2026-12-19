@@ -1,7 +1,7 @@
 # Daily improvement automation — snow-globe-mirror
 
 This repo improves itself daily via a Hermes cron job ("snow-globe-mirror
-daily improvement", 9:00 AM). This file is the job's instruction sheet —
+daily improvement", 6:00 AM). This file is the job's instruction sheet —
 keep it current as the project evolves.
 
 ## Mission

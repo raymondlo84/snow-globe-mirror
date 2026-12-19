@@ -107,6 +107,19 @@ gesture and the 8-song cycle starts immediately — no autoplay fight.
 ES modules + import map; three.js r169 vendored in `node_modules/three`.
 No build step.
 
+## Daily improvement loop
+
+This repo improves itself: a Hermes cron job fires **every day at 6:00 AM**
+and follows [`DAILY.md`](DAILY.md) — one focused improvement per run
+(product fidelity, magic/charm, UX, performance, or robustness, rotating),
+day-versioned into `day3/`, `day4/`, … Each run verifies everything before
+pushing (syntax check, headless boot with zero errors, audio-path tests,
+and a vision-checked screenshot pass when visuals change) and **pushes to
+GitHub only if every check passes**. Failed runs report the blocker instead
+of pushing. The user's explicit product decisions (night + light-on default,
+music-off default, split LIGHT/MUSIC toggles, verified 8-song melody data,
+faithful replica look) are encoded as non-regressable constraints.
+
 ## Structure
 
 - `day1/`, `day2/`, … — day-versioned snapshots (`index.html`, `src/main.js`, `assets/`)

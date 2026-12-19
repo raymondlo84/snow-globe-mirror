@@ -1129,7 +1129,7 @@ const wisps = [];
 }
 
 // golden sparkle bursts fired from the campfire on every shake/tap
-const SPARKS = 70;
+const SPARKS = 100;
 const sparkPos = new Float32Array(SPARKS * 3);
 const sparkData = [];
 for (let i = 0; i < SPARKS; i++) {
@@ -1138,7 +1138,7 @@ for (let i = 0; i < SPARKS; i++) {
 const sparkGeo = new THREE.BufferGeometry();
 sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
 const sparkMat = new THREE.PointsMaterial({
-  map: glitterTex, color: 0xffd76a, size: 0.11, transparent: true, opacity: 0,
+  map: glitterTex, color: 0xffd76a, size: 0.2, transparent: true, opacity: 0,
   blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
 });
 const sparks = new THREE.Points(sparkGeo, sparkMat);
@@ -1147,7 +1147,7 @@ magicGroup.add(sparks);
 let sparkTimer = 0;
 
 function burstSparks() {
-  sparkTimer = 1.6;
+  sparkTimer = 2.2;
   for (let i = 0; i < SPARKS; i++) {
     const d = sparkData[i];
     d.life = 0.8 + Math.random() * 0.8;
@@ -1157,7 +1157,7 @@ function burstSparks() {
     d.y = CFG.floorY + 0.15 + Math.random() * 0.3;
     d.vx = (Math.random() - 0.5) * 0.7;
     d.vz = (Math.random() - 0.5) * 0.7;
-    d.vy = 0.8 + Math.random() * 1.3;
+    d.vy = 1.2 + Math.random() * 1.6;
   }
 }
 
@@ -1182,7 +1182,7 @@ function updateMagic(dt, time) {
   }
   if (sparkTimer > 0) {
     sparkTimer -= dt;
-    sparkMat.opacity = Math.min(1, Math.max(0, sparkTimer)) * 0.9;
+    sparkMat.opacity = Math.min(1, Math.max(0, sparkTimer));
     for (let i = 0; i < SPARKS; i++) {
       const d = sparkData[i];
       d.age += dt;

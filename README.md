@@ -4,6 +4,23 @@ A faithful web replica of the **Glitzhome 150mm Christmas Resin Lighted Musical
 Snowflakes Snowman Waterglobe** (Model #2040300004, Home Depot Internet #337332485,
 EAN 6926783220432) — the 7.75" H lighted musical snowman water globe.
 
+## Purpose — one product image, brought to life
+
+This demo answers a single question: **can a browser turn a product photo
+into a living, interactive 3D object?**
+
+It started with one Home Depot listing — a photo of a $55.98 resin snow
+globe — and every element was reverse-engineered from the official photos
+and specs: the snowman's proportions, the children's poses, the campfire
+the LED lights up, the frilled tree-skirt base, the exact 8-song cycle, and
+the way real glitter swirls when you tap the globe.
+
+Nothing is pre-rendered: it's real-time three.js in a single page, no build
+step. Spin it, tap it, light it, play its music — the static SKU image
+becomes an experience. That's the point of the demo: **product photography
+→ living demo**, right in a browser tab — usable for e-commerce, marketing,
+and education.
+
 ## What it replicates (from the official product photos & listings)
 
 - **Scene inside the dome**: snowman (black top hat w/ red band + snow patch,
@@ -34,6 +51,47 @@ EAN 6926783220432) — the 7.75" H lighted musical snowman water globe.
 Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
 60% resin / 30% water / 10% glass, handcrafted, 3 AA batteries,
 6h-on/18h-off timer, indoor use.
+
+## Gallery — features, highlighted
+
+- **Default load** — night ambience, campfire lit, 💡 LIGHT on instantly,
+  🎵 MUSIC off until you flip it (no autoplay fight)
+
+  ![default](screenshots/01-default-night-light.png)
+
+- **Music on** — one click starts the 8-song cycle; now-playing bar + progress
+
+  ![music](screenshots/02-music-on.png)
+
+- **Day mode** — the product's Day/Night ambience toggle
+
+  ![day](screenshots/03-day-mode.png)
+
+- **Light off** — the campfire dark while the music keeps playing (the two
+  switches are fully independent)
+
+  ![light off](screenshots/04-night-light-off.png)
+
+- **Tap → sparkle burst** — golden sparks rise from the campfire while the
+  glitter swirls globe-wide
+
+  ![swirl](screenshots/05-swirl-burst.png)
+
+- **Three-quarter view** — the whole product, angled
+
+  ![3/4](screenshots/06-three-quarter.png)
+
+- **Base close-up** — frond ruffles, gold garland, teddy bear, ornaments
+
+  ![base](screenshots/07-base-fronds.png)
+
+- **Campfire close-up** — the LED flame lighting the scene
+
+  ![fire](screenshots/08-campfire-closeup.png)
+
+- **The split switches** — 💡 LIGHT and 🎵 MUSIC as independent toggles
+
+  ![toggles](screenshots/09-toggles-closeup.png)
 
 ## Run
 

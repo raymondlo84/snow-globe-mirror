@@ -90,9 +90,12 @@ controls.autoRotateSpeed = 0.7;
 
 if (Q.has('cam')) {
   const v = param('cam').split(',').map(Number);
-  camera.position.set(v[0], v[1], v[2]);
-  if (v.length >= 6) controls.target.set(v[3], v[4], v[5]);
-  controls.autoRotate = false;
+  // guard against malformed params (?cam=abc would NaN the camera silently)
+  if (v.length >= 3 && v.every(Number.isFinite)) {
+    camera.position.set(v[0], v[1], v[2]);
+    if (v.length >= 6) controls.target.set(v[3], v[4], v[5]);
+    controls.autoRotate = false;
+  }
 }
 
 // ---------------------------------------------------------------------------

@@ -85,7 +85,7 @@ controls.dampingFactor = 0.06;
 controls.minDistance = 6.5;
 controls.maxDistance = 24;
 controls.maxPolarAngle = 1.52;      // don't go under the table
-controls.autoRotate = param('cam') === null;  // ?cam disables auto-rotate
+controls.autoRotate = !Q.has('cam');  // ?cam disables auto-rotate
 controls.autoRotateSpeed = 0.7;
 
 if (Q.has('cam')) {
@@ -600,7 +600,7 @@ function makeGift() {
   return g;
 }
 const gift = makeGift();
-gift.position.set(-2.16, 0.95, 2.41);
+gift.position.set(-1.95, 0.34, 2.15);
 gift.scale.set(1.25, 1.25, 1.25);
 gift.rotation.y = 0.5;
 deco.add(gift);
@@ -1027,8 +1027,8 @@ function resetGlitter(i, initial) {
   const y = initial
     ? minY + Math.random() * (maxY - minY)
     : maxY - Math.random() * 0.4;
-  const rMax = FLOOR_R_AT(y) * 0.94;
-  const r = Math.sqrt(Math.random()) * Math.max(0.05, FLOOR_R_AT(y) * 0.92);
+  const rMax = FLOOR_R_AT(y) * 0.92;
+  const r = Math.sqrt(Math.random()) * Math.max(0.05, rMax);
   const a = Math.random() * Math.PI * 2;
   glitter.pos[i * 3] = Math.cos(a) * r;
   glitter.pos[i * 3 + 1] = y;
@@ -1312,7 +1312,6 @@ const Music = {
     this.playing = false;
   },
   next() {
-    if (!this.playing) { this.playSong(this.songIndex + 1); return; }
     this.playSong(this.songIndex + 1);
   },
 };
@@ -1321,7 +1320,7 @@ const Music = {
 // Switch state machine — OFF / MUSIC / ON exactly like the product
 // ---------------------------------------------------------------------------
 const State = {
-  switchPos: param('music') === '0' ? 'OFF' : 'OFF',   // start OFF; user flips the switch
+  switchPos: 'OFF',   // always start OFF; the user flips the switch
   lightOn: false,
   night: ENV.night,
 };
@@ -1400,8 +1399,8 @@ function shakeGlobe() {
   shakeCooldown = now + 350;
   glitter.shakeEnergy = 1.0;
   // dome wobble (damped spring)
-  wobble.velX += (Math.random() - 0.5) * 0.9;
-  wobble.velZ += (Math.random() - 0.5) * 0.9;
+  wobble.velX += (Math.random() - 0.5) * 2.0;
+  wobble.velZ += (Math.random() - 0.5) * 2.0;
 }
 const wobble = { x: 0, z: 0, velX: 0, velZ: 0 };
 
@@ -1511,8 +1510,8 @@ function animate() {
   wobble.velZ += (-k * wobble.z - c * wobble.velZ) * dt;
   wobble.x += wobble.velX * dt;
   wobble.z += wobble.velZ * dt;
-  domeGroup.rotation.x = wobble.x * 0.02;
-  domeGroup.rotation.z = wobble.z * 0.02;
+  domeGroup.rotation.x = wobble.x * 0.10;
+  domeGroup.rotation.z = wobble.z * 0.10;
 
   // glitter swirl
   updateGlitter(dt, time);

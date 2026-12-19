@@ -51,4 +51,4 @@ No build step.
 
 `window.__mirror` (scene, state, shake(), setSwitch(), setNight(), songs).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off`
-`?night=1` `?music=0` `?aa=off`.
+`?night=1` `?aa=off`.

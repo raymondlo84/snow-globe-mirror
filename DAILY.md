@@ -71,6 +71,9 @@ Never break what already works.
   teddy bear, bells, gift, star, candy cane, baubles.
 - **Day folders are immutable snapshots**; the `latest` symlink always points
   to the newest day.
+- **Full quality by default on every device** (bloom, shadows, full particle
+  counts). The lite path is opt-in only via `?lite=1` — never re-enable
+  automatic mobile downgrades.
 
 ## Verification harness (scripts/)
 

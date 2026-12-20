@@ -133,5 +133,7 @@ faithful replica look) are encoded as non-regressable constraints.
 setLightToggle(), setMusicToggle(), setNight(), songs).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off`
 `?night=0` (day mode; night is the default) `?aa=off`
-`?full=1` (force the full desktop experience — bloom, shadows, full particle
-counts — on mobile; `?hq=1` is an alias).
+Full quality (bloom, shadows, full particle counts) is the **default on every
+device**. `?lite=1` opts into the battery/performance lite path (fewer
+particles, no bloom/shadows); `?full=1` / `?hq=1` are legacy aliases that
+still work (they now just request the default).

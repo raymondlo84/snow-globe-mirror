@@ -85,4 +85,10 @@ async def main():
     await c.screenshot(f'{SHOTS}/08-campfire-closeup.png')
     print('08 fire')
 
+    # 10 teddy hero close-up (GLB model with the product's red bow tie)
+    await cam(c, 1.6, 2.6, 5.6, 0.33, 1.9, 3.02)
+    await c.drain(1.2)
+    await c.screenshot(f'{SHOTS}/10-teddy-hero.png')
+    print('10 teddy')
+
 asyncio.run(main())

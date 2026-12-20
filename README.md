@@ -28,9 +28,9 @@ and education.
   red coat/hat (left), a boy in a blue jacket w/ Santa hat (right), snow-dusted
   firs, and a small **campfire at the snowman's feet** (the LED source).
 - **Base**: tiered fir-tree silhouette with scalloped branch skirts, gold bead
-  garland swags, gold jingle bells + red ribbon, teddy bear w/ red bow tie,
-  red gift box w/ gold bow, white ornament w/ red stitching, silver star,
-  candy cane, and colored baubles.
+  garland swags, gold jingle bells + red ribbon, teddy bear w/ red bow tie
+  (proper 3D model — gentle idle breathing + sway), red gift box w/ gold bow,
+  white ornament w/ red stitching, silver star, candy cane, and colored baubles.
 - **Light**: warm-white LED glowing from inside (💡 LIGHT toggle), with
   flicker + bloom. The 🌙/☀️ ambience button shows the CURRENT mode; it
   mirrors the product's Night/Day photos.
@@ -94,6 +94,12 @@ Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
 
   ![toggles](screenshots/09-toggles-closeup.png)
 
+- **Teddy hero** — the base's centerpiece: a proper 3D-modeled teddy
+  (CC0 "Cartoon Teddy Bear") wearing the product's red bow tie, with a
+  gentle idle breathing + sway
+
+  ![teddy](screenshots/10-teddy-hero.png)
+
 ## Run
 
 ```bash
@@ -132,7 +138,7 @@ faithful replica look) are encoded as non-regressable constraints.
 
 `window.__mirror` (scene, state, shake(), setSwitch() legacy shim,
 setLightToggle(), setMusicToggle(), setNight(), songs, auroraSky,
-auroraSkyUniforms).
+auroraSkyUniforms, bearLoaded).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off`
 `?night=0` (day mode; night is the default) `?aa=off`
 Full quality (bloom, shadows, full particle counts) is the **default on every

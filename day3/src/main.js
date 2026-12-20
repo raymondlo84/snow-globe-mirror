@@ -9,7 +9,7 @@
 //   • glass dome with a winter scene: snowman (top hat, red/gold scarf),
 //     two children, snow-dusted firs, campfire at the snowman's feet
 //   • continuous swirling glitter (tap/click the globe to swirl harder)
-//   • warm-white interior LED (switch ON), 3-position OFF/MUSIC/ON switch
+//   • warm-white interior LED (💡 LIGHT toggle), independent 🎵 MUSIC toggle
 //   • music box playing 8 classic Christmas songs in cycle play
 //
 // Scale: 1 unit = 1 inch. Total height 7.75, dome R 2.95 (150mm globe).
@@ -20,6 +20,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // ---------------------------------------------------------------------------
@@ -648,11 +649,36 @@ function makeBear() {
   sphere(0.025, MAT.darkRed(0.5), 0, 0.42, 0.17, g);
   return g;
 }
-const bear = makeBear();
+// Hero piece — proper 3D model (CC0 cartoon teddy with the product's red
+// bow tie), hand-built bear kept as an instant fallback until the GLB lands.
+const bear = new THREE.Group();
 bear.position.set(0.33, 1.45, 3.02);
 bear.rotation.y = -0.12;
-bear.scale.set(1.35, 1.35, 1.35);   // hero piece, like the real product
+const bearFallback = makeBear();
+bearFallback.scale.set(1.35, 1.35, 1.35);
+bear.add(bearFallback);
 deco.add(bear);
+let bearModelLoaded = false;
+new GLTFLoader().load(
+  new URL('../assets/teddy.glb', import.meta.url).href,
+  (gltf) => {
+    const model = gltf.scene;
+    model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const box = new THREE.Box3().setFromObject(model);
+    model.scale.setScalar(1.03 / (box.max.y - box.min.y)); // match the hand-built bear's height
+    const box2 = new THREE.Box3().setFromObject(model);
+    model.position.set(
+      -(box2.min.x + box2.max.x) / 2,
+      -box2.min.y,                                          // feet on the anchor
+      -(box2.min.z + box2.max.z) / 2);
+    bear.remove(bearFallback);
+    bear.add(model);
+    bearModelLoaded = true;
+    if (window.__mirror) window.__mirror.bearLoaded = true;
+  },
+  undefined,
+  () => { if (window.__mirror) window.__mirror.bearLoaded = false; }  // keep the fallback
+);
 
 // --- white ornament ball with red diagonal stitching ---
 const stripedBall = mesh(new THREE.SphereGeometry(0.26, 28, 20),
@@ -1855,6 +1881,10 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
   const time = clock.elapsedTime;
+  // teddy idle: gentle breathing + sway — the hero piece feels alive
+  bear.scale.set(1, 1 + Math.sin(time * 1.7) * 0.013, 1);
+  bear.rotation.z = Math.sin(time * 0.9) * 0.022;
+  bear.rotation.y = -0.12 + Math.sin(time * 0.5) * 0.03;
 
   // dome wobble spring
   const k = 26, c = 5.5;

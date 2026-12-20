@@ -79,6 +79,9 @@ Never break what already works.
 - **Full quality by default on every device** (bloom, shadows, full particle
   counts). The lite path is opt-in only via `?lite=1` — never re-enable
   automatic mobile downgrades.
+- **The teddy bear is a proper 3D model** (`assets/teddy.glb`, CC0) loaded
+  with a hand-built fallback and a gentle idle breathing/sway — keep the GLB
+  load, the fallback, and the idle; never regress it to plain primitives.
 
 ## Verification harness (scripts/)
 

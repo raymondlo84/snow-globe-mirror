@@ -1666,7 +1666,7 @@ function setNight(night) {
   paintBackground(e.bgTop, e.bgBot);
   if (bloomPass) bloomPass.strength = night ? 0.55 : 0.5;
   const btn = document.getElementById('btn-day');
-  btn.textContent = night ? '☀️ Day' : '🌙 Night';
+  btn.textContent = night ? '🌙 Night' : '☀️ Day';   // label shows the CURRENT mode
   btn.classList.toggle('on', night);
   updateHint();
 }

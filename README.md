@@ -31,8 +31,9 @@ and education.
   garland swags, gold jingle bells + red ribbon, teddy bear w/ red bow tie,
   red gift box w/ gold bow, white ornament w/ red stitching, silver star,
   candy cane, and colored baubles.
-- **Light**: warm-white LED glowing from inside (switch position ON), with
-  flicker + bloom. Day/night ambience toggle mirrors the product's Night/Day photos.
+- **Light**: warm-white LED glowing from inside (💡 LIGHT toggle), with
+  flicker + bloom. The 🌙/☀️ ambience button shows the CURRENT mode; it
+  mirrors the product's Night/Day photos.
 - **Music**: music-box synth playing the product's exact 8-song cycle:
   1. Jingle Bells  2. We Wish You A Merry Christmas  3. Silent Night
   4. Deck The Halls  5. Joy To The World  6. The First Noel

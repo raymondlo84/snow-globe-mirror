@@ -55,6 +55,11 @@ Never break what already works.
    the commit hash. If any check failed and you cannot fix it, DO NOT push —
    report the blocker instead.
 
+   **Same-commit discipline (user's standing rule):** any change that alters
+   appearance or documented behavior must update the gallery screenshots
+   (`scripts/capture_gallery.py`) and the README in the SAME commit — the
+   screenshots and README must never lag behind the code.
+
 ## Hard constraints (user's explicit decisions — never regress)
 
 - Boots in **night mode** with 💡 **LIGHT on** by default; 🎵 **MUSIC off**

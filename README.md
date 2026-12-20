@@ -130,10 +130,20 @@ faithful replica look) are encoded as non-regressable constraints.
 ## Debug hooks
 
 `window.__mirror` (scene, state, shake(), setSwitch() legacy shim,
-setLightToggle(), setMusicToggle(), setNight(), songs).
+setLightToggle(), setMusicToggle(), setNight(), songs, auroraSky,
+auroraSkyUniforms).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off`
 `?night=0` (day mode; night is the default) `?aa=off`
 Full quality (bloom, shadows, full particle counts) is the **default on every
 device**. `?lite=1` opts into the battery/performance lite path (fewer
 particles, no bloom/shadows); `?full=1` / `?hq=1` are legacy aliases that
 still work (they now just request the default).
+
+## Night-sky aurora curtains
+
+At night, slow green→violet aurora bands drift across a large inward-facing
+cylinder that surrounds the whole scene, so they read from every orbit angle.
+They fade out smoothly in day mode (`setNight`) and are occluded correctly by
+the opaque globe/base through the depth test (additive, `depthWrite:false`,
+`renderOrder:1`). The shader is NaN-safe (products of sines, no negative-base
+`pow`). Exposed on `window.__mirror.auroraSkyUniforms.uNight` for probing.

@@ -172,7 +172,7 @@ scene.add(ledFill);
 
 // secondary flickering fire light — local warmth on the snowman & snow
 const ledFire2 = new THREE.PointLight(0xff8c2a, 0.0, 2.5, 2.0);
-ledFire2.position.set(0.18, CFG.floorY + 1.0, 1.60);   // above the flame cone: warms snowman & pool without blowing out the flames
+ledFire2.position.set(0.18, CFG.floorY + 0.40, 1.49);   // dead center of the flame cone (user directive; dark flame albedo keeps the mesh emissive-driven)
 scene.add(ledFire2);
 
 // ---------------------------------------------------------------------------
@@ -1803,15 +1803,15 @@ function setLight(on) {
   State.lightOn = on;
   ledLight.intensity = on ? 4.0 : 0.0;
   ledFill.intensity = on ? 1.0 : 0.0;
-  ledFire2.intensity = on ? 1.0 : 0.0;
-  // ON values: bright amber fire that CROSSES the bloom threshold
-  // (stacked luminance ~1.05-1.15 — visible warm halo, orange core, NOT
-  // the old 0.85/0.95/1.05 white blowout, and not the too-dim 0.40 tier).
-  flameMat.emissiveIntensity = on ? 0.68 : 0.25;
-  flameMidMat.emissiveIntensity = on ? 0.76 : 0.3;
-  flameCoreMat.emissiveIntensity = on ? 0.85 : 0.4;
-  glowMat.opacity = on ? 0.26 : 0.0;
-  poolMat.opacity = on ? 0.28 : 0.0;
+  ledFire2.intensity = on ? 1.6 : 0.0;
+  // ON values: BLAZING per user directive ("lots brighter... ok to look
+  // over exposed") — stacked luminance ~1.4: hot clipped core, strong
+  // warm halo. Dark albedo keeps the cone mesh emissive-driven.
+  flameMat.emissiveIntensity = on ? 1.05 : 0.25;
+  flameMidMat.emissiveIntensity = on ? 1.15 : 0.3;
+  flameCoreMat.emissiveIntensity = on ? 1.30 : 0.4;
+  glowMat.opacity = on ? 0.34 : 0.0;
+  poolMat.opacity = on ? 0.34 : 0.0;
   logMat.emissive.setHex(on ? 0x5a1e05 : 0x000000);
   logMat.emissiveIntensity = on ? 0.9 : 0.0;
   domeUniforms.uFire.value = on ? 1.0 : 0.0;
@@ -2087,9 +2087,9 @@ function animate() {
   updateMagic(dt, time);
   if (State.lightOn) {
     ledLight.intensity = 4.0 * flick;
-    ledFire2.intensity = 1.0 * flick2;
-    glowMat.opacity = 0.22 + 0.09 * flick;
-    poolMat.opacity = 0.24 + 0.07 * flick3;
+    ledFire2.intensity = 1.6 * flick2;
+    glowMat.opacity = 0.28 + 0.10 * flick;
+    poolMat.opacity = 0.30 + 0.08 * flick3;
   }
 
   // dome shader camera position

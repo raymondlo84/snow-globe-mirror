@@ -116,7 +116,9 @@ Never break what already works.
 - **HDR toggle** (✨ HDR pill / `h` key / `?hdr=1`): Display-P3 wide-gamut
   output — three.js r169 first-class (`outputColorSpace =
   DisplayP3ColorSpace` encodes the P3 gamut matrix + auto-tags
-  `gl.drawingBufferColorSpace`) + base exposure ×1.15. BASE_EXPOSURE
+  `gl.drawingBufferColorSpace`) + base exposure ×1.30 (pure pixel-level
+  brightness — pre-tonemap, ACES rolls the highlights off, zero clipping
+  risk). BASE_EXPOSURE
   (1.05) is captured at setup; the toggle SCALES it, never clobbers it
   (off must restore exactly 1.05). P3 capability check: `'drawingBufferColorSpace'
   in gl` + readback; fallback = sRGB + exposure only. RESEARCH (Dec 2026):
@@ -130,13 +132,19 @@ Never break what already works.
   "make the fire actually brighter to high max brightness", then corrected:
   "no, brighter but not over exposed. it is just higher brightness" — the
   ×2.2 + threshold 0.95 blown-out white-mass version was REJECTED): the
-  `fireVal(sdr, hdr)` selector — HDR: flame emissive 1.42/1.55/1.76 (×1.35,
-  core stays orange-hot with readable flame shapes), ledFire2 0.75 cd,
-  ledLight 2.2 cd, glow 0.17 (flicker 0.14+0.05), pool 0.21 (0.17+0.055),
-  logMat 1.1, flareGlow 0.32, streak 0.28, god rays 0.55, spikes 0.24,
-  bloom threshold 1.15; SDR: the tuned controlled-spill values above,
-  unchanged. Vision-gated: "localized brightness, orange gradient + flame
-  silhouette + visible buttons — brighter but not overexposed: PASS".
+  `fireVal(sdr, hdr)` selector — HDR: flame emissive 1.16/1.27/1.43 (×1.10),
+  ledFire2 0.75 cd, ledLight 2.2 cd, glow 0.17 (flicker 0.14+0.05), pool
+  0.21 (0.17+0.055), logMat 1.1, flareGlow 0.32, streak 0.28, god rays
+  0.55, spikes 0.24, bloom threshold 1.15, **pixel exposure ×1.30** (the
+  whole-scene lift the User asked for — "increase just the pixel
+  brightness"); SDR: the tuned controlled-spill values above, unchanged.
+  TRADE-OFF (vision-gated, three rounds): at ×1.30 exposure the EXTREME
+  fire close-up clips the core white at ANY fire value tried (×1.35/×1.18/
+  ×1.10) — the close-up is exposure-driven (additive stack), not
+  emissive-driven; ×1.15 exposure passed the close-up but gave less lift.
+  Shipped ×1.30 per the User's explicit ok: normal/default viewing PASSES
+  ("blowout localized to the emitter core — desirable for a lit product").
+  If the close-up ever matters: ×1.20 exposure is the compromise.
   setHdr refreshes statics via setLight(State.lightOn); the flicker loop
   carries the per-frame values.
 - **Dome reads as GLASS, never milky** (User: "the dome seems too white or

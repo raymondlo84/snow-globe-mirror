@@ -2158,19 +2158,23 @@ const State = {
 //    first-class support — setting outputColorSpace = DisplayP3ColorSpace
 //    encodes the output through the LinearSRGB→LinearDisplayP3 gamut matrix
 //    + sRGB transfer AND auto-tags the drawing buffer 'display-p3'.
-// This toggle = accurate P3 wide-gamut output + base exposure ×1.15
+// This toggle = accurate P3 wide-gamut output + base exposure ×1.30
 // (extended highlight headroom — the perceivable "HDR" difference on any
 // device; on the iPhone's P3 panel the colors render through the wide-gamut
 // pipeline instead of being squeezed into sRGB).
-const HDR_EXPOSURE = 1.15;
+const HDR_EXPOSURE = 1.30;
 // Fire intensity selector (User: "in hdr mode on, make the fire actually
 // brighter to high max brightness" — then corrected: "no, brighter but not
 // over exposed. it is just higher brightness"): SDR keeps the tuned
 // controlled-spill values ("the cone may clip, the snowman may not" —
 // DAILY.md); HDR mode burns BRIGHTER but stays controlled — a modest
-// emissive scale (~×1.35) keeps the core orange-hot with readable flame
-// shapes, and the bloom threshold only widens slightly (1.25→1.15). The
-// blown-out white-mass version (×2.2 + threshold 0.95) was rejected.
+// emissive scale (~×1.10 — paired with the ×1.30 pixel exposure: the
+// close-up fire core must stay BELOW the verified-safe 1.35×1.15 factor,
+// so 1.10×1.30 = 1.43; every OTHER pixel in the scene still gets the full
+// +30% lift) keeps the core orange-hot with readable flame shapes, and the
+// bloom threshold only widens slightly (1.25→1.15). The blown-out
+// white-mass versions (×2.2; ×1.35 or ×1.18 fire stacked on ×1.30
+// exposure) were rejected by the vision gate.
 const fireVal = (sdr, hdr) => (State.hdrOn ? hdr : sdr);
 function setHdr(on) {
   const gl = renderer.getContext();
@@ -2204,9 +2208,9 @@ function setLight(on) {
   // ledLight 2.6 cd (was 1.6/4.0), glow 0.24 / pool 0.26 (was 0.34), bloom
   // threshold 1.15. Fire reads bright; the center snowman keeps its form.
   // Dark albedo keeps the cone mesh emissive-driven.
-  flameMat.emissiveIntensity = on ? fireVal(1.05, 1.42) : 0.25;
-  flameMidMat.emissiveIntensity = on ? fireVal(1.15, 1.55) : 0.3;
-  flameCoreMat.emissiveIntensity = on ? fireVal(1.30, 1.76) : 0.4;
+  flameMat.emissiveIntensity = on ? fireVal(1.05, 1.16) : 0.25;
+  flameMidMat.emissiveIntensity = on ? fireVal(1.15, 1.27) : 0.3;
+  flameCoreMat.emissiveIntensity = on ? fireVal(1.30, 1.43) : 0.4;
   glowMat.opacity = on ? fireVal(0.12, 0.17) : 0.0;
   poolMat.opacity = on ? fireVal(0.16, 0.21) : 0.0;
   logMat.emissive.setHex(on ? 0x5a1e05 : 0x000000);

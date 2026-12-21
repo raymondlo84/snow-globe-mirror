@@ -193,15 +193,15 @@ arcs. Exposed on `window.__mirror.auroraSkyUniforms.uNight` for probing.
 output** — three.js r169 encodes the final image through the
 Linear-sRGB → Display-P3 gamut matrix + sRGB transfer and tags the WebGL
 drawing buffer `display-p3` automatically — and opens the tone range with
-base exposure ×1.15. On an iPhone (P3 panel, Safari 15.1+) colors render
+base exposure ×1.30 (pure pixel-level brightness — pre-tonemap, ACES-safe). On an iPhone (P3 panel, Safari 15.1+) colors render
 through the wide-gamut pipeline instead of being squeezed into sRGB, and
-highlights breathe a little. In HDR mode the campfire also burns
-**brighter — but not overexposed** (flame emissive ×1.35, fire lights
-lifted, bloom halo slightly widened): higher brightness with the core
-staying orange-hot and the flame shapes readable; SDR mode keeps the tuned
-controlled-spill fire. Toggle: the ✨ HDR pill, the `h` key, or
-`?hdr=1`. If a browser refuses the P3 tag, the toggle degrades gracefully
-to exposure-only.
+highlights breathe a little. In HDR mode the whole scene also gets a
+**pixel-brightness lift (exposure ×1.30)** and the campfire burns a touch
+brighter (flame emissive ×1.10, fire lights lifted, bloom halo slightly
+widened). Normal viewing: bright, luminous, controlled — the only hot spot
+is the fire's own core (a light source, as intended). Toggle: the ✨ HDR
+pill, the `h` key, or `?hdr=1`. If a browser refuses the P3 tag, the
+toggle degrades gracefully to exposure-only.
 
 **Honest limitation (research, Dec 2026)**: true per-pixel HDR *display*
 output (PQ/HLG — luminance above SDR white) is **not available from a

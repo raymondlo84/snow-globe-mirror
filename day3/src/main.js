@@ -2164,11 +2164,13 @@ const State = {
 // pipeline instead of being squeezed into sRGB).
 const HDR_EXPOSURE = 1.15;
 // Fire intensity selector (User: "in hdr mode on, make the fire actually
-// brighter to high max brightness"): SDR keeps the tuned controlled-spill
-// values ("the cone may clip, the snowman may not" — DAILY.md); HDR mode
-// is the MAX-BLAZE showcase — every fire element scales up ~2.2× and the
-// bloom threshold drops (1.25→0.95) so the halo widens. Overexposure is
-// the point in HDR mode.
+// brighter to high max brightness" — then corrected: "no, brighter but not
+// over exposed. it is just higher brightness"): SDR keeps the tuned
+// controlled-spill values ("the cone may clip, the snowman may not" —
+// DAILY.md); HDR mode burns BRIGHTER but stays controlled — a modest
+// emissive scale (~×1.35) keeps the core orange-hot with readable flame
+// shapes, and the bloom threshold only widens slightly (1.25→1.15). The
+// blown-out white-mass version (×2.2 + threshold 0.95) was rejected.
 const fireVal = (sdr, hdr) => (State.hdrOn ? hdr : sdr);
 function setHdr(on) {
   const gl = renderer.getContext();
@@ -2183,32 +2185,32 @@ function setHdr(on) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   }
   renderer.toneMappingExposure = BASE_EXPOSURE * (on ? HDR_EXPOSURE : 1.0);
-  // Fire blaze level + bloom reach follow the mode (HDR = "high max
-  // brightness" fire per User): widen the bloom halo, refresh the static
+  // Fire brightness + bloom reach follow the mode (HDR = brighter, NOT
+  // overexposed, per User): slightly wider bloom halo, refresh the static
   // fire values for the new mode (flicker loop handles the rest).
-  if (bloomPass) bloomPass.threshold = on ? 0.95 : 1.25;
+  if (bloomPass) bloomPass.threshold = on ? 1.15 : 1.25;
   setLight(State.lightOn);
   syncSwitchUI();
 }
 
 function setLight(on) {
   State.lightOn = on;
-  ledLight.intensity = on ? fireVal(1.8, 3.2) : 0.0;
+  ledLight.intensity = on ? fireVal(1.8, 2.2) : 0.0;
   ledFill.intensity = on ? 1.0 : 0.0;
-  ledFire2.intensity = on ? fireVal(0.55, 1.35) : 0.0;
+  ledFire2.intensity = on ? fireVal(0.55, 0.75) : 0.0;
   // ON values: flame cones stay BLAZING per user directive ("lots brighter...
   // ok to look over exposed" — the cone core may clip), but the SPILL was
   // tamed after the User flagged the snowman blowing out: ledFire2 0.9 cd /
   // ledLight 2.6 cd (was 1.6/4.0), glow 0.24 / pool 0.26 (was 0.34), bloom
   // threshold 1.15. Fire reads bright; the center snowman keeps its form.
   // Dark albedo keeps the cone mesh emissive-driven.
-  flameMat.emissiveIntensity = on ? fireVal(1.05, 2.31) : 0.25;
-  flameMidMat.emissiveIntensity = on ? fireVal(1.15, 2.53) : 0.3;
-  flameCoreMat.emissiveIntensity = on ? fireVal(1.30, 2.86) : 0.4;
-  glowMat.opacity = on ? fireVal(0.12, 0.32) : 0.0;
-  poolMat.opacity = on ? fireVal(0.16, 0.38) : 0.0;
+  flameMat.emissiveIntensity = on ? fireVal(1.05, 1.42) : 0.25;
+  flameMidMat.emissiveIntensity = on ? fireVal(1.15, 1.55) : 0.3;
+  flameCoreMat.emissiveIntensity = on ? fireVal(1.30, 1.76) : 0.4;
+  glowMat.opacity = on ? fireVal(0.12, 0.17) : 0.0;
+  poolMat.opacity = on ? fireVal(0.16, 0.21) : 0.0;
   logMat.emissive.setHex(on ? 0x5a1e05 : 0x000000);
-  logMat.emissiveIntensity = on ? fireVal(0.9, 1.5) : 0.0;
+  logMat.emissiveIntensity = on ? fireVal(0.9, 1.1) : 0.0;
   domeUniforms.uFire.value = on ? 1.0 : 0.0;
   glitterMat.uniforms.uWarm.value = on ? 1.0 : 0.0;
 }
@@ -2492,10 +2494,10 @@ function animate() {
   updateFireFx(dt, time);
   updateMagic(dt, time);
   if (State.lightOn) {
-    ledLight.intensity = fireVal(1.8, 3.2) * flick;
-    ledFire2.intensity = fireVal(0.55, 1.35) * flick2;
-    glowMat.opacity = fireVal(0.10, 0.26) + fireVal(0.04, 0.10) * flick;
-    poolMat.opacity = fireVal(0.13, 0.30) + fireVal(0.045, 0.10) * flick3;
+    ledLight.intensity = fireVal(1.8, 2.2) * flick;
+    ledFire2.intensity = fireVal(0.55, 0.75) * flick2;
+    glowMat.opacity = fireVal(0.10, 0.14) + fireVal(0.04, 0.05) * flick;
+    poolMat.opacity = fireVal(0.13, 0.17) + fireVal(0.045, 0.055) * flick3;
   }
   // --- camera lens FX: flare fade/occlusion + ghost placement -------------
   if (!FLARE_OFF) {
@@ -2513,13 +2515,13 @@ function animate() {
       }
     }
     const vis = behind ? 0 : flareFade;
-    flareGlow.material.opacity = fireVal(0.26, 0.42) * flicker * vis;
-    flareStreak.material.opacity = fireVal(0.24, 0.32) * flicker * vis;
+    flareGlow.material.opacity = fireVal(0.26, 0.32) * flicker * vis;
+    flareStreak.material.opacity = fireVal(0.24, 0.28) * flicker * vis;
     for (const g of flareGhosts) g.sprite.material.opacity = g.op * flicker * vis;
     // god rays ride the same visibility (occlusion fade + LIGHT toggle)
     if (lensPass) {
-      lensPass.uniforms.uGodRays.value = behind ? 0 : flareFade * (State.lightOn ? fireVal(0.45, 0.68) : 0);
-      lensPass.uniforms.uSpikes.value = behind ? 0 : flareFade * (State.lightOn ? fireVal(0.20, 0.32) : 0);
+      lensPass.uniforms.uGodRays.value = behind ? 0 : flareFade * (State.lightOn ? fireVal(0.45, 0.55) : 0);
+      lensPass.uniforms.uSpikes.value = behind ? 0 : flareFade * (State.lightOn ? fireVal(0.20, 0.24) : 0);
       lensPass.uniforms.uFireNDC.value.set(_ndcV.x, _ndcV.y);
     }
   }

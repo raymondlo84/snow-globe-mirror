@@ -1849,7 +1849,6 @@ const LensShader = {
     uAberration: { value: 0.0022 },
     uGrain: { value: 0.032 },
     uDistort: { value: 0.018 },     // barrel lens warp
-    uGrade: { value: 0.55 },        // split-tone grade mix
     uHalation: { value: 0.45 },     // red-orange film halo
     uDiffusion: { value: 0.55 },    // Pro-Mist-style diffusion filter (wide soft glow)
     uGodRays: { value: 0.0 },       // JS-driven: fire visibility
@@ -1871,7 +1870,7 @@ const LensShader = {
   fragmentShader: /* glsl */`
     uniform sampler2D tDiffuse;
     uniform float uTime, uVignette, uAberration, uGrain;
-    uniform float uDistort, uGrade, uHalation, uGodRays;
+    uniform float uDistort, uHalation, uGodRays;
     uniform vec2 uFireNDC;
     uniform float uExposure, uFade, uZoomBlur, uLeak, uDust, uSpikes, uAnamorphic, uDiffusion;
     varying vec2 vUv;
@@ -1977,11 +1976,10 @@ const LensShader = {
         }
         col = mix(col, zb / 5.0, clamp(uZoomBlur * 18.0, 0.0, 0.85));
       }
-      // 5) cinematic split-tone grade + gentle saturation
+      // 5) split-tone grade REMOVED per User ("remove the split tone grade")
+      // — neutral color: no teal-shadow/warm-highlight tint, no saturation
+      // push. lum is still computed: the luminance-scaled grain mask needs it.
       float lum = dot(col, vec3(0.299, 0.587, 0.114));
-      col = mix(vec3(lum), col, 1.0 + 0.10 * uGrade);
-      col += vec3(-0.018, 0.004, 0.042) * (1.0 - lum) * uGrade;   // teal shadows
-      col += vec3(0.040, 0.018, -0.022) * lum * uGrade;           // warm highlights
       // 6) vignette
       col *= 1.0 - uVignette * smoothstep(0.42, 1.25, d * 1.41421);
       // 7) film light leak — slow-breathing warm corner glow

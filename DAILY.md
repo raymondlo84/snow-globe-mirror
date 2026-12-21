@@ -162,7 +162,7 @@ Never break what already works.
   god rays, halation, diffusion UNTOUCHED — separate asks) — depth-tested,
   occlusion-faded via ray-vs-figure spheres, `?flare=0` opts out.
   LensPass after OutputPass adds:
-  barrel distortion 0.018, split-tone grade 0.55, halation 0.45, DIFFUSION
+  barrel distortion 0.018, halation 0.45, DIFFUSION
   FILTER 0.55 — FULL FRAME (User: "add diffusion filter effects so it glows
   better", then "yea, the soft filter, but u need apply it across the entire
   frame" — Pro-Mist/Glimmerglass style, TWO layers: (a) highlight glow — 20
@@ -182,7 +182,8 @@ Never break what already works.
   flanks — visible as concentric arc banding), vignette 0.34, CA 0.0022,
   sensor dust, breathing light leak 0.20, boot fade, metering dip on
   setNight (expoAnim 0.80), zoom-blur pulse on shakeGlobe (zoomPulse;
-  test hook __mirror.setZoomPulse). Film grain 0.032 is LUMINANCE-SCALED
+  test hook __mirror.setZoomPulse). Split-tone grade REMOVED per User
+  ("remove the split tone grade") — neutral color now; do not re-add. Film grain 0.032 is LUMINANCE-SCALED
   (smoothstep(0.08, 0.45, lum): invisible on near-black backgrounds — the
   dither pattern itself read as banding/mottle there — full in mids and
   highlights). All dither/noise (grain, dust, leak, god-ray march) uses

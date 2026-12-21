@@ -124,10 +124,14 @@ Never break what already works.
   then "find 10 more camera and lens effects"): flare at the fire's heart
   (glow + anamorphic streak + 3 ghosts, depth-tested, occlusion-faded via
   ray-vs-figure spheres, `?flare=0` opts out) + LensPass after OutputPass:
-  barrel distortion 0.018, split-tone grade 0.55, halation 0.45, god rays
+  barrel distortion 0.018, split-tone grade 0.55, halation 0.45, DIFFUSION
+  FILTER 0.55 (User: "add diffusion filter effects so it glows better" —
+  Pro-Mist/Glimmerglass style: 20 golden-angle taps, radius 0.010–0.068,
+  threshold 0.52, decay 0.90, warm (1.0,0.90,0.76); HIGHLIGHT-ONLY so
+  shadows stay clean — no veiling milk, which the User rejects), god rays
   (uFireNDC tracks the flame, fades with occlusion), PASS-BASED star
   spikes (uSpikes — scene sprites get swallowed by the fire's bloom; keep
-  them in the pass) + pass anamorphic streaks (uAnamorphic 0.85, cyan
+  them in the pass) + pass anamorphic streaks (uAnamorphic 0.55 light-on, cyan
   (0.10,0.50,1.0) smear of bright areas, LIGHT-gated — reads warm on the
   clipped fire core by physics, cyan at the halo edges), god rays as a
   14-step dithered march WITH LOCAL FALLOFF exp(-d·7) from the fire (without

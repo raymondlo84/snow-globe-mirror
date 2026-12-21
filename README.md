@@ -40,12 +40,14 @@ and education.
 - **Light**: warm-white LED glowing from inside (💡 LIGHT toggle), with
   flicker + bloom. The 🌙/☀️ ambience button shows the CURRENT mode; it
   mirrors the product's Night/Day photos.
-- **Camera lens FX (14)**: the blazing campfire throws a lens flare (warm
+- **Camera lens FX (15)**: the blazing campfire throws a lens flare (warm
   glow + anamorphic streak + ghost artifacts, all fading when the figures
   occlude it); star-filter diffraction spikes and cyan anamorphic streaks
   sweep every bright area — rendered in the lens pass, post-bloom, so the
   scene's own glow can't swallow them; and the lens pass adds barrel
-  distortion, god rays from the fire, film halation, a cinematic
+  distortion, god rays from the fire, film halation, a **Pro-Mist diffusion
+  filter** (soft warm halos around every highlight — the dreamy cinematic
+  glow), a cinematic
   split-tone grade, vignette, edge chromatic aberration, luminance-scaled
   animated grain, sensor dust, a dithered breathing light leak, auto-exposure
   adaptation on the day/night toggle, a boot fade-in, and a zoom-blur pulse

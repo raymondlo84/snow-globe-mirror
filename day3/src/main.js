@@ -1850,6 +1850,7 @@ const LensShader = {
     uDistort: { value: 0.018 },     // barrel lens warp
     uGrade: { value: 0.55 },        // split-tone grade mix
     uHalation: { value: 0.45 },     // red-orange film halo
+    uDiffusion: { value: 0.55 },    // Pro-Mist-style diffusion filter (wide soft glow)
     uGodRays: { value: 0.0 },       // JS-driven: fire visibility
     uFireNDC: { value: new THREE.Vector2() },
     uExposure: { value: 1.0 },      // JS-driven: metering adaptation
@@ -1871,7 +1872,7 @@ const LensShader = {
     uniform float uTime, uVignette, uAberration, uGrain;
     uniform float uDistort, uGrade, uHalation, uGodRays;
     uniform vec2 uFireNDC;
-    uniform float uExposure, uFade, uZoomBlur, uLeak, uDust, uSpikes, uAnamorphic;
+    uniform float uExposure, uFade, uZoomBlur, uLeak, uDust, uSpikes, uAnamorphic, uDiffusion;
     varying vec2 vUv;
     // Interleaved Gradient Noise — artifact-free dither. The old sin-hash
     // (fract(sin(dot)·43758)) aliased into visible lattice moire on smooth
@@ -1943,6 +1944,24 @@ const LensShader = {
           hal += max(s - 0.65, vec3(0.0));
         }
         col += (hal / 6.0) * vec3(1.0, 0.28, 0.12) * uHalation * 2.2;
+      }
+      // 3b) DIFFUSION FILTER — Pro-Mist / Glimmerglass style (User: "add
+      // diffusion filter effects so it glows better"): a wide, soft, warm
+      // halo around highlights — the dreamy cinematic glow real diffusion
+      // filters put in front of the lens. Golden-angle taps (even coverage,
+      // no lattice moire), wide sqrt-spread radius, highlight-only threshold
+      // so shadows stay clean — no veiling milk (User rejects milky).
+      if (uDiffusion > 0.001) {
+        vec3 dif = vec3(0.0);
+        float dw = 1.0;
+        for (int i = 0; i < 20; i++) {
+          float a = float(i) * 2.39996323;                    // golden angle
+          float r = 0.010 + 0.058 * sqrt(float(i) / 20.0);    // dense near, sparse far
+          vec3 s = texture2D(tDiffuse, suv + vec2(cos(a), sin(a)) * r).rgb;
+          dif += max(s - 0.52, vec3(0.0)) * dw;
+          dw *= 0.90;
+        }
+        col += (dif / 6.5) * vec3(1.0, 0.90, 0.76) * uDiffusion;
       }
       // 4) zoom blur — radial pull during shake bursts
       if (uZoomBlur > 0.001) {

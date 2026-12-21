@@ -22,6 +22,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 // ---------------------------------------------------------------------------
 // Verified melody data (extracted from CC0 carol MIDI arrangements,
@@ -335,7 +336,7 @@ const domeUniforms = {
   uTint: { value: new THREE.Color(0xbfd8e8) },
   uOpacity: { value: 0.075 },
   uFire: { value: 0.0 },
-  uFirePos: { value: new THREE.Vector3(0.18, CFG.floorY + 0.4, 1.12) },
+  uFirePos: { value: new THREE.Vector3(0.18, CFG.floorY + 0.4, 1.49) },
 };
 const domeMat = new THREE.ShaderMaterial({
   uniforms: domeUniforms,
@@ -1233,6 +1234,110 @@ const firePool = new THREE.Mesh(new THREE.CircleGeometry(0.95, 28), poolMat);
 firePool.rotation.x = -Math.PI / 2;
 firePool.position.y = 0.055;
 fireGroup.add(firePool);
+
+// --- camera lens FX: flare at the fire's heart ----------------------------
+// Glow + anamorphic streak are depth-tested additive sprites (the snowman
+// occludes them for free); ghosts ride the camera->fire line at mirrored
+// NDC offsets — true lens geometry. Everything fades with the LIGHT toggle
+// and with occlusion (ray-vs-sphere test against the figures). ?flare=0 opts out.
+const FLARE_OFF = param('flare', '1') === '0';
+const _flameWorld = new THREE.Vector3(0.18, CFG.floorY + 0.42, 1.49);
+let flareFade = 0;
+const flareGhosts = [];
+let flareGlow = null, flareStreak = null;
+if (!FLARE_OFF) {
+  const tex = (draw, s = 128) => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    draw(cv.getContext('2d'), s);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const glowTex = tex((ctx, s) => {
+    const g = ctx.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+    g.addColorStop(0, 'rgba(255,242,214,1)');
+    g.addColorStop(0.22, 'rgba(255,186,96,0.6)');
+    g.addColorStop(0.55, 'rgba(255,128,44,0.18)');
+    g.addColorStop(1, 'rgba(255,110,30,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+  });
+  const streakTex = tex((ctx, s) => {
+    ctx.save();
+    ctx.translate(s/2, s/2);
+    ctx.scale(1, 0.085);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s/2);
+    g.addColorStop(0, 'rgba(255,250,240,0.95)');
+    g.addColorStop(0.18, 'rgba(205,228,255,0.5)');
+    g.addColorStop(1, 'rgba(140,190,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, s/2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+  const ringTex = tex((ctx, s) => {
+    // soft out-of-focus aperture disc with a gentle rim — real flare
+    // ghosts are blurry blobs; a crisp ring reads as a UI selection ring
+    const g = ctx.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+    g.addColorStop(0, 'rgba(170,205,255,0.42)');
+    g.addColorStop(0.62, 'rgba(160,195,255,0.30)');
+    g.addColorStop(0.78, 'rgba(195,218,255,0.48)');
+    g.addColorStop(1, 'rgba(150,190,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+  });
+  const hexTex = tex((ctx, s) => {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 6 + i * Math.PI / 3;
+      const x = s/2 + Math.cos(a) * s * 0.33, y = s/2 + Math.sin(a) * s * 0.33;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,214,150,0.45)';
+    ctx.lineWidth = s * 0.035;
+    ctx.stroke();
+  });
+  const mk = (map, color, sx, sy) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map, color, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthTest: true, depthWrite: false,
+    }));
+    s.scale.set(sx, sy, 1);
+    s.position.copy(_flameWorld);
+    s.renderOrder = 9;
+    scene.add(s);
+    return s;
+  };
+  flareGlow = mk(glowTex, 0xffc27a, 1.15, 1.15);
+  flareStreak = mk(streakTex, 0xd6e4ff, 2.4, 0.42);
+  // ghosts: mirrored across screen center, at fractions of the camera->fire ray
+  for (const gd of [
+    { f: 0.55, t: 0.30, map: ringTex, color: 0x9fc0ff, size: 0.42, op: 0.50 },
+    { f: 1.15, t: 0.45, map: hexTex, color: 0xffd9a0, size: 0.32, op: 0.42 },
+    { f: 1.75, t: 0.60, map: glowTex, color: 0xbfe0ff, size: 0.65, op: 0.30 },
+  ]) {
+    const s = mk(gd.map, gd.color, gd.size, gd.size);
+    flareGhosts.push({ sprite: s, f: gd.f, t: gd.t, op: gd.op });
+  }
+}
+// occlusion: ray camera->fire vs the figures (snowman + two children)
+const _occ = [
+  { c: new THREE.Vector3(0, 4.70, 0.30), r: 1.20 },
+  { c: new THREE.Vector3(-1.30, 4.15, 0.72), r: 0.55 },
+  { c: new THREE.Vector3(1.32, 4.20, 0.64), r: 0.55 },
+];
+const _rayV = new THREE.Vector3(), _ocV = new THREE.Vector3(),
+      _ndcV = new THREE.Vector3(), _gvV = new THREE.Vector3();
+function fireOccluded() {
+  _rayV.subVectors(_flameWorld, camera.position);
+  const dist = _rayV.length();
+  _rayV.normalize();
+  for (const o of _occ) {
+    _ocV.subVectors(o.c, camera.position);
+    const t = _ocV.dot(_rayV);
+    if (t > 0 && t < dist && _ocV.lengthSq() - t * t < o.r * o.r) return true;
+  }
+  return false;
+}
 // rising embers (additive points; fade in with the light)
 const EMBERS = 56;
 const emberPos = new Float32Array(EMBERS * 3);
@@ -1666,7 +1771,46 @@ function updateFireFx(dt, time) {
 // ---------------------------------------------------------------------------
 // Bloom composer (desktop default; ?bloom=off|half|full)
 // ---------------------------------------------------------------------------
-let composer = null, bloomPass = null, bloomScale = 1.0;
+let composer = null, bloomPass = null, bloomScale = 1.0, lensPass = null;
+// Camera lens pass: gentle vignette + edge-only chromatic aberration +
+// animated film grain — the "shot through a real lens" finish.
+const LensShader = {
+  name: 'LensShader',
+  uniforms: {
+    tDiffuse: { value: null },
+    uTime: { value: 0 },
+    uVignette: { value: 0.34 },
+    uAberration: { value: 0.0022 },
+    uGrain: { value: 0.032 },
+  },
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse;
+    uniform float uTime, uVignette, uAberration, uGrain;
+    varying vec2 vUv;
+    float hash21(vec2 p) {
+      return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+    }
+    void main() {
+      vec2 uv = vUv;
+      vec2 c = uv - 0.5;
+      float d = length(c);
+      vec2 dir = d > 1e-5 ? c / d : vec2(0.0);
+      float ab = uAberration * d * d;            // edges only, subtle
+      vec3 col = vec3(
+        texture2D(tDiffuse, uv + dir * ab).r,
+        texture2D(tDiffuse, uv).g,
+        texture2D(tDiffuse, uv - dir * ab).b);
+      col *= 1.0 - uVignette * smoothstep(0.42, 1.25, d * 1.41421);
+      col += (hash21(uv * 913.0 + vec2(uTime * 57.3, uTime * 41.7)) - 0.5) * uGrain;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
 const bloomMode = param('bloom', IS_MOBILE ? 'off' : 'full');
 if (bloomMode !== 'off') {
   bloomScale = bloomMode === 'half' ? 0.5 : 1.0;
@@ -1683,6 +1827,8 @@ if (bloomMode !== 'off') {
     0.5, 0.45, 1.0);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
+  lensPass = new ShaderPass(LensShader);
+  composer.addPass(lensPass);
   // addPass() resizes every pass to full resolution — re-apply the scale
   applyBloomScale();
 }
@@ -2091,6 +2237,27 @@ function animate() {
     glowMat.opacity = 0.28 + 0.10 * flick;
     poolMat.opacity = 0.30 + 0.08 * flick3;
   }
+  // --- camera lens FX: flare fade/occlusion + ghost placement -------------
+  if (!FLARE_OFF) {
+    const flicker = State.lightOn ? flick : 0;
+    const target = State.lightOn && !fireOccluded() ? 1 : 0;
+    flareFade += (target - flareFade) * Math.min(1, dt * 7);
+    _ndcV.copy(_flameWorld).project(camera);
+    const behind = _ndcV.z > 1;               // fire behind the camera
+    if (!behind) {
+      const fireDist = camera.position.distanceTo(_flameWorld);
+      for (const g of flareGhosts) {
+        _gvV.set(-g.f * _ndcV.x, -g.f * _ndcV.y, 0.5).unproject(camera);
+        _gvV.sub(camera.position).normalize();
+        g.sprite.position.copy(camera.position).addScaledVector(_gvV, fireDist * g.t);
+      }
+    }
+    const vis = behind ? 0 : flareFade;
+    flareGlow.material.opacity = 0.85 * flicker * vis;
+    flareStreak.material.opacity = 0.45 * flicker * vis;
+    for (const g of flareGhosts) g.sprite.material.opacity = g.op * flicker * vis;
+  }
+  if (lensPass) lensPass.uniforms.uTime.value = time;
 
   // dome shader camera position
   domeUniforms.uCamPos.value.copy(camera.position);

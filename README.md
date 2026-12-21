@@ -40,6 +40,10 @@ and education.
 - **Light**: warm-white LED glowing from inside (💡 LIGHT toggle), with
   flicker + bloom. The 🌙/☀️ ambience button shows the CURRENT mode; it
   mirrors the product's Night/Day photos.
+- **Camera lens FX**: the blazing campfire throws a lens flare (warm glow
+  + anamorphic streak + ghost artifacts on the camera→fire line, fading
+  out when the figures occlude it), and a subtle lens pass adds vignette,
+  edge chromatic aberration, and film grain — `?flare=0` opts out.
 - **Music**: music-box synth playing the product's exact 8-song cycle:
   1. Jingle Bells  2. We Wish You A Merry Christmas  3. Silent Night
   4. Deck The Halls  5. Joy To The World  6. The First Noel
@@ -156,7 +160,7 @@ faithful replica look) are encoded as non-regressable constraints.
 `window.__mirror` (scene, state, shake(), setSwitch() legacy shim,
 setLightToggle(), setMusicToggle(), setNight(), songs, auroraSky,
 auroraSkyUniforms, bearLoaded, glbStatus).
-URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off`
+URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`
 `?night=0` (day mode; night is the default) `?aa=off`
 Full quality (bloom, shadows, full particle counts) is the **default on every
 device**. `?lite=1` opts into the battery/performance lite path (fewer

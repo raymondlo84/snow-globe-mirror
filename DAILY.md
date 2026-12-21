@@ -110,6 +110,14 @@ Never break what already works.
   the snowman body — 4 cd decay-2 scorch). Vision-gated front/side +
   gallery sheet — keep the gap and the raised ledLight; the blaze values
   are the user's call.
+- **Camera lens FX are locked** (User: "add a few camera lens trick to make
+  the rendering more interesting, like lens flare"): flare at the fire's
+  heart (glow + anamorphic streak + 3 ghosts on the camera→fire line,
+  depth-tested, occlusion-faded via ray-vs-figure spheres, `?flare=0`
+  opts out) + LensPass after OutputPass (vignette 0.34 / aberration
+  0.0022 / grain 0.032). Keep the occlusion fade — a flare leaking
+  through the snowman reads as a bug. Don't crank CA/grain (product-demo
+  tasteful).
 
 ## Verification harness (scripts/)
 

@@ -31,7 +31,7 @@ and education.
 - **Base**: tiered fir-tree silhouette with scalloped branch skirts, gold bead
   garland swags strung with COLORFUL twinkling fairy lights (gold, red,
   green, blue, pink, cyan — bloom glow at night, embers when LIGHT is off)
-  plus a warm accent light + sub-bloom colored-dot clusters around the gift
+  plus warm accent lights + sub-bloom colored-dot clusters around the gift
   box and the teddy bear (no decoration reads flat), gold jingle bells +
   red ribbon, teddy bear w/ red bow tie
   (proper 3D model — gentle idle breathing + sway), red gift box w/ gold bow

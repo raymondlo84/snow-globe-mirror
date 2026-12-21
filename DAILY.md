@@ -92,8 +92,10 @@ Never break what already works.
   linear space (peaks cross the bloom threshold); beads carry a warm emissive
   that breathes. The gift box and the teddy bear each keep a SUB-BLOOM
   colored-dot cluster (4 widely spread dots, opacity-capped 0.75 — no
-  additive blowout); the gift box also gets a warm PointLight accent
-  (1.2 cd at night, positioned ~0.7 out to avoid a hotspot). LIGHT toggle dims garland to embers (0.22), cluster to 0.10,
+  additive blowout); the gift box and the teddy bear each get a warm
+  PointLight accent (gift 1.2 cd, bear 1.6 cd at night, positioned ~0.7–0.9
+  out to avoid hotspots — sprites glow but cast nothing, so decorations
+  need real lights). LIGHT toggle dims garland to embers (0.22), cluster to 0.10,
   accent off. Never revert to flat dim dots or monochrome; never re-crowd
   the cluster (additive sprites stack into white blowouts).
 

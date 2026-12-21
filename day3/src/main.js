@@ -688,6 +688,11 @@ const twinks = [];
 const giftLight = new THREE.PointLight(0xffc46a, 0, 2.6, 2.0);
 giftLight.position.set(-2.05, 1.30, 2.85);   // farther out: soft pool, no hotspot
 scene.add(giftLight);
+// warm accent light for the teddy bear — sprites glow but cast nothing, so
+// the bear needs a real light or it stays unlit no matter how many dots orbit it
+const bearLight = new THREE.PointLight(0xffc46a, 0, 2.8, 2.0);
+bearLight.position.set(0.85, 2.30, 3.70);    // front-right, ~0.9 out: soft pool
+scene.add(bearLight);
 
 // sparse golden dust motes drifting around the globe — ambient magic
 const dustMotes = [];
@@ -1625,6 +1630,10 @@ function updateFireFx(dt, time) {
   // gift accent light: warm pool on the presents, dimmer by day, off when dark
   giftLight.intensity = State.lightOn
     ? (State.night ? 1.2 + 0.25 * Math.sin(time * 2.1) : 0.5)
+    : 0;
+  // bear accent light: same recipe, breathing at a different rate
+  bearLight.intensity = State.lightOn
+    ? (State.night ? 1.6 + 0.3 * Math.sin(time * 1.9) : 0.6)
     : 0;
   // golden dust motes drift slowly around the globe
   for (const d of dustMotes) {

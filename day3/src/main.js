@@ -1250,11 +1250,11 @@ const flameMat = new THREE.MeshStandardMaterial({
   roughness: 0.6, transparent: true, opacity: 0.96, depthWrite: false,
 });
 const flameMidMat = new THREE.MeshStandardMaterial({
-  color: 0x331503, emissive: 0xffa733, emissiveIntensity: 0.3,
+  color: 0x331503, emissive: 0xff8c1a, emissiveIntensity: 0.3,
   roughness: 0.55, transparent: true, opacity: 0.97, depthWrite: false,
 });
 const flameCoreMat = new THREE.MeshStandardMaterial({
-  color: 0x3a1a04, emissive: 0xff9d2a, emissiveIntensity: 0.4,
+  color: 0x3a1a04, emissive: 0xff6a00, emissiveIntensity: 0.4,
   roughness: 0.5, transparent: true, opacity: 1.0, depthWrite: false,
 });
 const flame = cone(0.13, 0.62, flameMat, 0, 0.34, 0, fireGroup, 14);
@@ -1363,7 +1363,7 @@ if (!FLARE_OFF) {
     scene.add(s);
     return s;
   };
-  flareGlow = mk(glowTex, 0xffc27a, 1.15, 1.15);
+  flareGlow = mk(glowTex, 0xffab5e, 1.15, 1.15);
   flareStreak = mk(streakTex, 0xd6e4ff, 2.4, 0.42);
   // ghosts: mirrored across screen center, at fractions of the camera->fire ray
   for (const gd of [
@@ -1993,7 +1993,7 @@ if (bloomMode !== 'off') {
   composer.addPass(new RenderPass(scene, camera));
   bloomPass = new UnrealBloomPass(
     new THREE.Vector2(window.innerWidth * bloomScale, window.innerHeight * bloomScale),
-    0.5, 0.45, 1.0);
+    0.5, 0.45, 1.25);
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
   lensPass = new ShaderPass(LensShader);
@@ -2116,17 +2116,20 @@ const State = {
 
 function setLight(on) {
   State.lightOn = on;
-  ledLight.intensity = on ? 4.0 : 0.0;
+  ledLight.intensity = on ? 1.8 : 0.0;
   ledFill.intensity = on ? 1.0 : 0.0;
-  ledFire2.intensity = on ? 1.6 : 0.0;
-  // ON values: BLAZING per user directive ("lots brighter... ok to look
-  // over exposed") — stacked luminance ~1.4: hot clipped core, strong
-  // warm halo. Dark albedo keeps the cone mesh emissive-driven.
+  ledFire2.intensity = on ? 0.55 : 0.0;
+  // ON values: flame cones stay BLAZING per user directive ("lots brighter...
+  // ok to look over exposed" — the cone core may clip), but the SPILL was
+  // tamed after the User flagged the snowman blowing out: ledFire2 0.9 cd /
+  // ledLight 2.6 cd (was 1.6/4.0), glow 0.24 / pool 0.26 (was 0.34), bloom
+  // threshold 1.15. Fire reads bright; the center snowman keeps its form.
+  // Dark albedo keeps the cone mesh emissive-driven.
   flameMat.emissiveIntensity = on ? 1.05 : 0.25;
   flameMidMat.emissiveIntensity = on ? 1.15 : 0.3;
   flameCoreMat.emissiveIntensity = on ? 1.30 : 0.4;
-  glowMat.opacity = on ? 0.34 : 0.0;
-  poolMat.opacity = on ? 0.34 : 0.0;
+  glowMat.opacity = on ? 0.12 : 0.0;
+  poolMat.opacity = on ? 0.16 : 0.0;
   logMat.emissive.setHex(on ? 0x5a1e05 : 0x000000);
   logMat.emissiveIntensity = on ? 0.9 : 0.0;
   domeUniforms.uFire.value = on ? 1.0 : 0.0;
@@ -2403,10 +2406,10 @@ function animate() {
   updateFireFx(dt, time);
   updateMagic(dt, time);
   if (State.lightOn) {
-    ledLight.intensity = 4.0 * flick;
-    ledFire2.intensity = 1.6 * flick2;
-    glowMat.opacity = 0.28 + 0.10 * flick;
-    poolMat.opacity = 0.30 + 0.08 * flick3;
+    ledLight.intensity = 1.8 * flick;
+    ledFire2.intensity = 0.55 * flick2;
+    glowMat.opacity = 0.10 + 0.04 * flick;
+    poolMat.opacity = 0.13 + 0.045 * flick3;
   }
   // --- camera lens FX: flare fade/occlusion + ghost placement -------------
   if (!FLARE_OFF) {
@@ -2424,13 +2427,13 @@ function animate() {
       }
     }
     const vis = behind ? 0 : flareFade;
-    flareGlow.material.opacity = 0.85 * flicker * vis;
-    flareStreak.material.opacity = 0.45 * flicker * vis;
+    flareGlow.material.opacity = 0.26 * flicker * vis;
+    flareStreak.material.opacity = 0.24 * flicker * vis;
     for (const g of flareGhosts) g.sprite.material.opacity = g.op * flicker * vis;
     // god rays ride the same visibility (occlusion fade + LIGHT toggle)
     if (lensPass) {
-      lensPass.uniforms.uGodRays.value = behind ? 0 : flareFade * (State.lightOn ? 0.9 : 0);
-      lensPass.uniforms.uSpikes.value = behind ? 0 : flareFade * (State.lightOn ? 0.48 : 0);
+      lensPass.uniforms.uGodRays.value = behind ? 0 : flareFade * (State.lightOn ? 0.45 : 0);
+      lensPass.uniforms.uSpikes.value = behind ? 0 : flareFade * (State.lightOn ? 0.20 : 0);
       lensPass.uniforms.uFireNDC.value.set(_ndcV.x, _ndcV.y);
     }
   }

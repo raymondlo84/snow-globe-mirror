@@ -98,18 +98,21 @@ Never break what already works.
   need real lights). LIGHT toggle dims garland to embers (0.22), cluster to 0.10,
   accent off. Never revert to flat dim dots or monochrome; never re-crowd
   the cluster (additive sprites stack into white blowouts).
-- **Campfire is BLAZING by user directive** (User: "lots brighter... light
-  source directly in the middle of the fire cone... ok to look over
-  exposed"): ledFire2 dead-center in the flame cone (0.18, floorY+0.40,
-  1.49) at 1.6 cd; flame emissive ON 1.05/1.15/1.30 (stacked luminance
-  ~1.4 — hot clipped core, overexposure explicitly permitted); glow sprite
-  0.34 / pool 0.34; dark burnt-amber flame albedo keeps the cone mesh
-  emissive-driven (a light inside doesn't white it out — the outer faces
-  get no direct light). Fire stays at z 1.49 (snowman separation) and
-  ledLight stays raised at y 4.5/z 1.40 (never park it near the snow or
-  the snowman body — 4 cd decay-2 scorch). Vision-gated front/side +
-  gallery sheet — keep the gap and the raised ledLight; the blaze values
-  are the user's call.
+- **Campfire: BLAZING core, CONTROLLED spill** (two user directives that
+  both stand: "lots brighter... light source directly in the middle of the
+  fire cone... ok to look over exposed" for the CONE; then "light seem way
+  too bright and now snowman is way overexposed" for the SPILL): flame
+  emissive ON 1.05/1.15/1.30 with WARM clip colors (mid 0xff8c1a, core
+  0xff6a00 — the clipped core reads orange-hot, never a white blowout);
+  ledFire2 dead-center in the cone (0.18, floorY+0.40, 1.49) at 0.55 cd;
+  ledLight 1.8 cd raised at y 4.5/z 1.40; glow 0.12 / pool 0.16; bloom
+  threshold 1.25; god rays 0.45, spikes 0.20, flareGlow 0.26 (0xffab5e),
+  flareStreak 0.24. Dark burnt-amber flame albedo keeps the cone mesh
+  emissive-driven. Fire stays at z 1.49 (snowman separation). THE HERO
+  SNOWMAN MUST STAY READABLE (buttons/form visible) at every angle —
+  vision-gate the close-up (cam 1.4,4.2,4.4 → 0.1,3.7,0.8) before touching
+  these values. Never re-raise the spill or re-whiten the flame emissive:
+  the cone may clip, the snowman may not.
 - **Camera lens FX are locked** (User: "add a few camera lens trick..."
   then "find 10 more camera and lens effects"): flare at the fire's heart
   (glow + anamorphic streak + 3 ghosts, depth-tested, occlusion-faded via

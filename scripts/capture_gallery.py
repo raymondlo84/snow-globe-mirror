@@ -84,11 +84,14 @@ async def main():
     await c.drain(2.5)
     await c.screenshot(f'{SHOTS}/08-campfire-closeup.png')
     print('08 fire')
-    # 09: DOM close-up of the split LIGHT/MUSIC control bar (clip capture)
+    # 09: controls feature panel — wide view + DOM clip of the scene bottom
+    # and the split LIGHT/MUSIC control bar (scene visible => not a black frame)
     import base64
+    await cam(c, 0, 5.2, 12.8, 0, 4.2, 0)
+    await c.drain(2.5)
     r09 = await c.send("Page.captureScreenshot", {
         "format": "png",
-        "clip": {"x": 0, "y": 370, "width": 780, "height": 123, "scale": 2},
+        "clip": {"x": 0, "y": 230, "width": 780, "height": 263, "scale": 2},
     })
     with open(f'{SHOTS}/09-toggles-closeup.png', 'wb') as f:
         f.write(base64.b64decode(r09["data"]))

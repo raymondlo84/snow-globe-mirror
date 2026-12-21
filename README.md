@@ -195,7 +195,10 @@ Linear-sRGB → Display-P3 gamut matrix + sRGB transfer and tags the WebGL
 drawing buffer `display-p3` automatically — and opens the tone range with
 base exposure ×1.15. On an iPhone (P3 panel, Safari 15.1+) colors render
 through the wide-gamut pipeline instead of being squeezed into sRGB, and
-highlights breathe a little. Toggle: the ✨ HDR pill, the `h` key, or
+highlights breathe a little. In HDR mode the campfire also blazes to
+**high max brightness** — flame emissive ×2.2, fire lights boosted, bloom
+halo widened (threshold 1.25→0.95): the HDR showcase; SDR mode keeps the
+tuned controlled-spill fire. Toggle: the ✨ HDR pill, the `h` key, or
 `?hdr=1`. If a browser refuses the P3 tag, the toggle degrades gracefully
 to exposure-only.
 

@@ -126,6 +126,16 @@ Never break what already works.
   Preview) — NEVER claim this toggle produces true HDR on an iPhone; it
   produces wide gamut + extended range. The scene always renders in HDR
   internally (HalfFloat composer targets).
+  **HDR mode ALSO max-blazes the fire** (User: "in hdr mode on, make the
+  fire actually brighter to high max brightness"): the `fireVal(sdr, hdr)`
+  selector scales every fire element — HDR: flame emissive 2.31/2.53/2.86
+  (×2.2), ledFire2 1.35 cd, ledLight 3.2 cd, glow 0.32 (flicker 0.26+0.10),
+  pool 0.38 (0.30+0.10), logMat 1.5, flareGlow 0.42, streak 0.32, god rays
+  0.68, spikes 0.32, bloom threshold 0.95; SDR: the tuned controlled-spill
+  values above, unchanged. Overexposure IS the point in HDR mode (it's the
+  showcase); the "snowman may not" rule applies to SDR mode only. setHdr
+  refreshes statics via setLight(State.lightOn); the flicker loop carries
+  the per-frame values.
 - **Dome reads as GLASS, never milky** (User: "the dome seems too white or
   bright, adjust it so it feels more like glass"): body tint weight 0.15
   (near-invisible), rim = pow(1-NdV, 3.6) — THIN cool blue (0.55,0.68,0.85)

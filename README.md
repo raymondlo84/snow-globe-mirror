@@ -4,6 +4,10 @@ A faithful web replica of the **Glitzhome 150mm Christmas Resin Lighted Musical
 Snowflakes Snowman Waterglobe** (Model #2040300004, Home Depot Internet #337332485,
 EAN 6926783220432) — the 7.75" H lighted musical snowman water globe.
 
+> **Building something like this?** See [`recipe/`](recipe/) — a self-contained
+> guide distilled from this project: `CORE-SKILLS.md` (what you need),
+> `LESSONS.md` (47 hard-won lessons), `BUILD-GUIDE.md` (step-by-step).
+
 ## Purpose — one product image, brought to life
 
 This demo answers a single question: **can a browser turn a product photo
@@ -163,6 +167,8 @@ faithful replica look) are encoded as non-regressable constraints.
 - `latest` — symlink to the newest day
 - `new-version.sh` — stamp the next day folder
 - `serve.py` — no-cache static server (:8473)
+- `recipe/` — **knowledge transfer**: `CORE-SKILLS.md`, `LESSONS.md`,
+  `BUILD-GUIDE.md` — how to build the same thing
 
 ## Debug hooks
 

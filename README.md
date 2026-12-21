@@ -23,14 +23,16 @@ and education.
 
 ## What it replicates (from the official product photos & listings)
 
-- **Scene inside the dome**: snowman (black top hat w/ red band + snow patch,
-  carrot nose, red scarf w/ gold trim, stick arms, coal buttons), a girl in a
-  red coat/hat (left), a boy in a blue jacket w/ Santa hat (right), snow-dusted
-  firs, and a small **campfire at the snowman's feet** (the LED source).
+- **Scene inside the dome**: snowman — proper 3D model (CC0) carrying the
+  product's black top hat w/ red band, carrot nose, red scarf w/ gold trim,
+  stick arms, coal buttons — a girl in a red coat/hat (left), a boy in a blue
+  jacket w/ Santa hat (right), snow-dusted firs, and a small **campfire at the
+  snowman's feet** (the LED source).
 - **Base**: tiered fir-tree silhouette with scalloped branch skirts, gold bead
   garland swags, gold jingle bells + red ribbon, teddy bear w/ red bow tie
-  (proper 3D model — gentle idle breathing + sway), red gift box w/ gold bow,
-  white ornament w/ red stitching, silver star, candy cane, and colored baubles.
+  (proper 3D model — gentle idle breathing + sway), red gift box w/ gold bow
+  (proper 3D model), white ornament w/ red stitching, silver star, candy cane,
+  and colored baubles.
 - **Light**: warm-white LED glowing from inside (💡 LIGHT toggle), with
   flicker + bloom. The 🌙/☀️ ambience button shows the CURRENT mode; it
   mirrors the product's Night/Day photos.
@@ -52,6 +54,17 @@ and education.
 Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
 60% resin / 30% water / 10% glass, handcrafted, 3 AA batteries,
 6h-on/18h-off timer, indoor use.
+
+## 3D model upgrades (CC0)
+
+Selected objects use proper 3D models (CC0 public domain — no attribution
+required) loaded through `loadModelGLB()`, with the hand-built versions kept
+as instant fallbacks: **snowman** (`assets/snowman.glb`), **gift box**
+(`assets/gift.glb`), **teddy bear** (`assets/teddy.glb`, with idle breathing
++ sway). Candidates that failed the two-distance vision gates stayed
+hand-built: candy cane (chunky silhouette read as floating at distance),
+bell pair (model's bells overlap — read as one), star (gold, not silver),
+striped ornament (marbled swirl ≠ the product's diagonal stitching).
 
 ## Gallery — features, highlighted
 
@@ -138,7 +151,7 @@ faithful replica look) are encoded as non-regressable constraints.
 
 `window.__mirror` (scene, state, shake(), setSwitch() legacy shim,
 setLightToggle(), setMusicToggle(), setNight(), songs, auroraSky,
-auroraSkyUniforms, bearLoaded).
+auroraSkyUniforms, bearLoaded, glbStatus).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off`
 `?night=0` (day mode; night is the default) `?aa=off`
 Full quality (bloom, shadows, full particle counts) is the **default on every

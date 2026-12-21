@@ -625,6 +625,30 @@ const dustMotes = [];
   }
 }
 
+// --- generic GLB object upgrade -------------------------------------------
+// Hand-built fallback shows instantly; the proper CC0 model swaps in on
+// load. Normalized to targetH world units, bottom at sinkY, centered on the
+// anchor; the parent group keeps position/rotation. glbStatus[file] tracks
+// each load for the probe (exposed as __mirror.glbStatus).
+const glbStatus = {};
+const _glbLoader = new GLTFLoader();
+function loadModelGLB(file, targetH, group, fallbackFactory, sinkY = 0) {
+  glbStatus[file] = false;
+  if (fallbackFactory) group.add(fallbackFactory());
+  _glbLoader.load(new URL('../assets/' + file, import.meta.url).href, (gltf) => {
+    const model = gltf.scene;
+    model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    while (group.children.length) group.remove(group.children[0]);
+    const box = new THREE.Box3().setFromObject(model);
+    model.scale.setScalar(targetH / Math.max(box.max.y - box.min.y, 1e-4));
+    const b2 = new THREE.Box3().setFromObject(model);
+    model.position.set(-(b2.min.x + b2.max.x) / 2, sinkY - b2.min.y,
+                       -(b2.min.z + b2.max.z) / 2);
+    group.add(model);
+    glbStatus[file] = true;
+  }, undefined, () => { /* keep the hand-built fallback */ });
+}
+
 // --- teddy bear with red bow tie (front center, seated on tier 1) ---
 function makeBear() {
   const g = new THREE.Group();
@@ -699,11 +723,14 @@ function makeGift() {
   b1.rotation.y = 0.5; b2.rotation.y = -0.5;
   return g;
 }
-const gift = makeGift();
+const gift = new THREE.Group();
 gift.position.set(-2.05, 0.34, 2.28);
-gift.scale.set(1.25, 1.25, 1.25);
 gift.rotation.y = 0.5;
 deco.add(gift);
+// GLB upgrade: wrapped-gift-box (CC0) — red box + gold bow = product colors.
+loadModelGLB('gift.glb', 0.59, gift, () => {
+  const f = makeGift(); f.scale.set(1.25, 1.25, 1.25); return f;
+});
 
 // --- gold jingle bells with red ribbon bow (upper front) ---
 function makeBell() {
@@ -716,20 +743,28 @@ function makeBell() {
   const m = new THREE.Mesh(geo, MAT.gold());
   return m;
 }
+function makeBells() {
+  const g = new THREE.Group();
+  const bell1 = makeBell(); bell1.position.set(-0.09, 0, 0); bell1.rotation.z = 0.35;
+  const bell2 = makeBell(); bell2.position.set(0.10, 0.02, 0.02); bell2.rotation.z = -0.3;
+  g.add(bell1, bell2);
+  sphere(0.035, MAT.gold(), -0.09, -0.02, 0, g);
+  sphere(0.035, MAT.gold(), 0.10, 0.0, 0.02, g);
+  // red ribbon bow
+  const rb1 = mesh(new THREE.TorusGeometry(0.06, 0.02, 8, 16), MAT.red(0.5), -0.05, 0.26, 0, g);
+  const rb2 = mesh(new THREE.TorusGeometry(0.06, 0.02, 8, 16), MAT.red(0.5), 0.05, 0.26, 0, g);
+  rb1.rotation.set(Math.PI / 2.2, 0.4, 0); rb2.rotation.set(Math.PI / 2.2, -0.4, 0);
+  sphere(0.028, MAT.darkRed(0.5), 0, 0.26, 0.01, g);
+  return g;
+}
 const bells = new THREE.Group();
-const bell1 = makeBell(); bell1.position.set(-0.09, 0, 0); bell1.rotation.z = 0.35;
-const bell2 = makeBell(); bell2.position.set(0.10, 0.02, 0.02); bell2.rotation.z = -0.3;
-bells.add(bell1, bell2);
-sphere(0.035, MAT.gold(), -0.09, -0.02, 0, bells);
-sphere(0.035, MAT.gold(), 0.10, 0.0, 0.02, bells);
-// red ribbon bow
-const rb1 = mesh(new THREE.TorusGeometry(0.06, 0.02, 8, 16), MAT.red(0.5), -0.05, 0.26, 0, bells);
-const rb2 = mesh(new THREE.TorusGeometry(0.06, 0.02, 8, 16), MAT.red(0.5), 0.05, 0.26, 0, bells);
-rb1.rotation.set(Math.PI / 2.2, 0.4, 0); rb2.rotation.set(Math.PI / 2.2, -0.4, 0);
-sphere(0.028, MAT.darkRed(0.5), 0, 0.26, 0.01, bells);
 bells.position.set(0.77, 2.95, 2.37);
 bells.rotation.y = -0.3;
-bells.scale.set(1.25, 1.25, 1.25);
+// Hand-built pair kept: the CC0 bell-pair model's bells overlap and read as
+// ONE bell at scene scale (vision-verified); the hand-built pair reads clearly.
+const bellF = makeBells();
+bellF.scale.set(1.25, 1.25, 1.25);
+bells.add(bellF);
 deco.add(bells);
 
 // --- silver star ---
@@ -750,7 +785,7 @@ star.rotation.set(0.2, 0.6, 0.15);
 star.scale.set(1.3, 1.3, 1.3);
 
 // --- candy cane ---
-{
+function makeCane() {
   const pts = [];
   for (let i = 0; i <= 8; i++) pts.push(new THREE.Vector3(0, i * 0.09, 0));       // straight part
   for (let i = 1; i <= 8; i++) {                                                   // hook
@@ -758,11 +793,21 @@ star.scale.set(1.3, 1.3, 1.3);
     pts.push(new THREE.Vector3(Math.sin(a) * 0.14 - 0.001, 0.72 + Math.cos(a) * 0.14 - 0.14 + 0.14, Math.sin(a) * 0.02));
   }
   const curve = new THREE.CatmullRomCurve3(pts);
-  const cane = mesh(new THREE.TubeGeometry(curve, 40, 0.045, 10), 
-    new THREE.MeshStandardMaterial({ map: caneTex, roughness: 0.35 }), 2.27, 1.75, 1.71, deco);
-  cane.rotation.set(0.25, -0.4, -0.5);
-  cane.scale.set(1.2, 1.2, 1.2);
+  const g = new THREE.Group();
+  mesh(new THREE.TubeGeometry(curve, 40, 0.045, 10),
+    new THREE.MeshStandardMaterial({ map: caneTex, roughness: 0.35 }), 0, 0, 0, g);
+  return g;
 }
+const cane = new THREE.Group();
+cane.position.set(2.27, 1.68, 1.71);   // 0.07 deeper: base beds into foliage at every angle
+cane.rotation.set(0.25, -0.4, -0.5);
+// Hand-built cane kept: the chunky GLB silhouette reads as leaning/floating
+// at normal distance (vision-verified); the thin hand-built cane passed at
+// every distance in the gallery. Model stays available in candidates.
+const caneF = makeCane();
+caneF.scale.set(1.2, 1.2, 1.2);
+cane.add(caneF);
+deco.add(cane);
 
 // --- scattered baubles ---
 const baubles = [
@@ -874,10 +919,14 @@ function makeSnowman() {
   g.add(arm(-1), arm(1));
   return g;
 }
-const snowman = makeSnowman();
+const snowman = new THREE.Group();
 snowman.position.set(0, CFG.floorY + 0.02, 0.30);
 snowman.rotation.y = 0.06;
 interior.add(snowman);
+// GLB upgrade: classic-snowman (CC0) — three balls, black top hat + red band,
+// red scarf, carrot nose, twig arms, coal buttons: full product match.
+// Hand-built makeSnowman() stays as fallback; base sinks 0.21 into the mound.
+loadModelGLB('snowman.glb', 3.2, snowman, makeSnowman, -0.21);
 
 // --- child figures ---
 function makeChild(opts) {
@@ -1990,6 +2039,7 @@ animate();
 window.__mirror = {
   booted: true,
   version: 'day3',
+  glbStatus,
   isMobile: IS_MOBILE, lite: LITE,
   scene, renderer, camera, controls,
   state: State,

@@ -79,9 +79,13 @@ Never break what already works.
 - **Full quality by default on every device** (bloom, shadows, full particle
   counts). The lite path is opt-in only via `?lite=1` — never re-enable
   automatic mobile downgrades.
-- **The teddy bear is a proper 3D model** (`assets/teddy.glb`, CC0) loaded
-  with a hand-built fallback and a gentle idle breathing/sway — keep the GLB
-  load, the fallback, and the idle; never regress it to plain primitives.
+- **Object model upgrades are locked in**: snowman (`assets/snowman.glb`),
+  gift box (`assets/gift.glb`) and the teddy bear (`assets/teddy.glb`, with
+  idle breathing/sway) are CC0 GLB models loaded via `loadModelGLB()` with
+  hand-built fallbacks — keep them. The candy cane + bell pair stay HAND-BUILT
+  (their GLB candidates failed the vision gates: floating silhouette at
+  distance / single-bell read). Never re-swap any object to a model without
+  passing the same two-distance vision gate.
 
 ## Verification harness (scripts/)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# publish-pages.sh — sync the day3 site to the PUBLIC GitHub Pages branch.
+# publish-pages.sh — sync the latest day site to the PUBLIC GitHub Pages branch.
 #
 # GitHub Pages 404s every node_modules/ path, so three.js is published under
 # vendor/three/ and the importmap in the copied index.html is rewritten
@@ -26,10 +26,14 @@ git rm -rf --quiet .
 
 # de-symlinked site: real files only
 mkdir -p src assets vendor/three/build vendor/three/examples/jsm
-cp "$REPO/day3/index.html" .
+# always publish the newest day (fail loud if the symlink is missing/broken)
+LATEST_T="$(readlink "$REPO/latest")" || { echo "publish-pages: $REPO/latest is not a symlink" >&2; exit 1; }
+DAY="$(basename "$LATEST_T")"
+[ -d "$REPO/$DAY/src" ] || { echo "publish-pages: latest -> '$DAY' has no src/ under $REPO" >&2; exit 1; }
+cp "$REPO/$DAY/index.html" .
 sed -i 's|\./node_modules/three/|./vendor/three/|g' index.html
-cp -r "$REPO/day3/src/."    src/
-cp -r "$REPO/day3/assets/." assets/
+cp -r "$REPO/$DAY/src/."    src/
+cp -r "$REPO/$DAY/assets/." assets/
 cp "$REPO/node_modules/three/build/three.module.js"      vendor/three/build/
 cp -r "$REPO/node_modules/three/examples/jsm/."          vendor/three/examples/jsm/
 

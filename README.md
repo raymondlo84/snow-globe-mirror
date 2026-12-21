@@ -47,8 +47,7 @@ and education.
   box and the teddy bear (no decoration reads flat), gold jingle bells +
   red ribbon, teddy bear w/ red bow tie
   (proper 3D model — gentle idle breathing + sway), red gift box w/ gold bow
-  (proper 3D model), white ornament w/ red stitching, silver star, candy cane,
-  and colored baubles.
+  (proper 3D model), white ornament w/ red stitching, silver star, candy cane, magenta teardrop drop & cream candle, and colored baubles.
 - **Light**: warm-white LED glowing from inside (💡 LIGHT toggle), with
   flicker + bloom. The 🌙/☀️ ambience button shows the CURRENT mode; it
   mirrors the product's Night/Day photos.

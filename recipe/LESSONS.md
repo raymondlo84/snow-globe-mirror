@@ -328,9 +328,10 @@ failures.**
   detached worktree (the main tree is never touched) and force-pushes `gh-pages`.
 
 **L41 — De-symlink for Pages; symlinks and `latest` don't survive publishing.**
-- *Rule:* the repo uses `latest→day3` and `node_modules→../` symlinks for local
+- *Rule:* the repo uses `latest→dayN` and `node_modules→../` symlinks for local
   dev; the published branch must contain **real files only**. The publish script
-  copies `day3/{index.html,src,assets}` + vendored three.js as real files.
+  resolves `latest` itself (and fails loud if it is missing/broken) and copies
+  that day's `{index.html,src,assets}` + vendored three.js as real files.
 
 **L42 — Edit `latest/src/main.js`, never a hardcoded `dayN/` path.**
 - *What happened:* a fix written to a stale `dayN/` path landed in an archive

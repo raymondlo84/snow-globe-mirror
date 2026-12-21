@@ -53,7 +53,7 @@ Never break what already works.
      auth on this machine; gh CLI auth is BROKEN — never run `gh auth setup-git`.
    - **Public site** (after the master push, ONLY if every check passed):
      run `./scripts/publish-pages.sh` — it rebuilds the `gh-pages` branch
-     from day3 and force-pushes it, syncing the public site at
+     from the latest day folder and force-pushes it, syncing the public site at
      https://raymondlo84.github.io/snow-globe-mirror/ . (three.js is published
      under `vendor/` because GitHub Pages 404s every `node_modules/` path;
      the script rewrites the importmap accordingly. Local dev is untouched.)

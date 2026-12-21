@@ -388,23 +388,26 @@ const domeMat = new THREE.ShaderMaterial({
       vec3 V = normalize(uCamPos - vWorldPos);
       // clamp BEFORE pow — negative-base pow is NaN on fast-math mobile GPUs
       float NdV = clamp(dot(N, V), 0.0, 1.0);
-      float fres = pow(1.0 - NdV, 2.6);
+      float fres = pow(1.0 - NdV, 3.6);
       vec3 L1 = normalize(vec3(0.55, 0.85, 0.5));
       vec3 H1 = normalize(L1 + V);
       float spec1 = pow(clamp(dot(N, H1), 0.0, 1.0), 110.0);
       vec3 L2 = normalize(vec3(-0.7, 0.25, -0.55));
       vec3 H2 = normalize(L2 + V);
-      float spec2 = pow(clamp(dot(N, H2), 0.0, 1.0), 70.0) * 0.45;
+      float spec2 = pow(clamp(dot(N, H2), 0.0, 1.0), 70.0) * 0.32;
       // faint prismatic sheen at grazing angles (product photos show rainbows)
       vec3 irid = 0.5 + 0.5 * cos(6.28318 * (fres * 1.4 + vec3(0.0, 0.33, 0.67)));
-      vec3 col = uTint * 0.35
-               + fres * mix(vec3(0.85, 0.92, 1.0), irid, 0.30) * 0.85
-               + (spec1 * 0.5 + spec2) * vec3(1.0, 0.98, 0.92);
+      // GLASS look per User ("too white or bright... feels more like glass"):
+      // near-invisible body (tint weight 0.15), THIN cool rim (pow 3.6, not
+      // white), sharp dimmer highlights — not a milky opaque band
+      vec3 col = uTint * 0.15
+               + fres * mix(vec3(0.55, 0.68, 0.85), irid, 0.35) * 0.60
+               + (spec1 * 0.38 + spec2) * vec3(1.0, 0.98, 0.92);
       // warm fire glow kissing the glass from below when the LED is on
       float fireD = distance(vWorldPos, uFirePos);
       float fireGlow = uFire * exp(-fireD * 0.55) * (1.0 - smoothstep(3.2, 6.0, vWorldPos.y));
       col += fireGlow * vec3(1.0, 0.62, 0.25) * 0.5;
-      float alpha = clamp(uOpacity + fres * 0.62 + (spec1 * 0.6 + spec2) * 0.7 + fireGlow * 0.12, 0.0, 0.95);
+      float alpha = clamp(uOpacity + fres * 0.42 + (spec1 * 0.6 + spec2) * 0.7 + fireGlow * 0.12, 0.0, 0.80);
       gl_FragColor = vec4(col, alpha);
     }`,
 });
@@ -415,7 +418,7 @@ domeGroup.add(dome);
 
 // subtle inner liquid sheen (very faint, sells the "water globe" volume)
 const liquidMat = new THREE.MeshBasicMaterial({
-  color: 0x9fc8e0, transparent: true, opacity: 0.045,
+  color: 0x8fb4cc, transparent: true, opacity: 0.03,
   side: THREE.BackSide, depthWrite: false,
 });
 const liquid = new THREE.Mesh(new THREE.SphereGeometry(CFG.domeR - 0.06, 48, 32), liquidMat);

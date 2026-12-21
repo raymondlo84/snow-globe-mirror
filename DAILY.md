@@ -113,6 +113,13 @@ Never break what already works.
   vision-gate the close-up (cam 1.4,4.2,4.4 → 0.1,3.7,0.8) before touching
   these values. Never re-raise the spill or re-whiten the flame emissive:
   the cone may clip, the snowman may not.
+- **Dome reads as GLASS, never milky** (User: "the dome seems too white or
+  bright, adjust it so it feels more like glass"): body tint weight 0.15
+  (near-invisible), rim = pow(1-NdV, 3.6) — THIN cool blue (0.55,0.68,0.85)
+  × 0.60, NOT the old white (0.85,0.92,1.0) × 0.85; alpha clamp 0.80 (the
+  rim never goes opaque); spec1 0.38 / spec2 0.32; liquid sheen 0x8fb4cc
+  @ 0.03. The figures must stay clearly visible through the dome at every
+  angle — vision-gate (default + top-down) before touching these values.
 - **Camera lens FX are locked** (User: "add a few camera lens trick..."
   then "find 10 more camera and lens effects"): flare at the fire's heart
   (glow + anamorphic streak + 3 ghosts, depth-tested, occlusion-faded via

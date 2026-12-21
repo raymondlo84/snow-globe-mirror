@@ -627,17 +627,18 @@ const twinks = [];
       twinks.push({ sprite: s, base, phase: Math.random() * Math.PI * 2, speed: 1.2 + Math.random() * 2.2 });
     }
   }
-  // colorful light cluster hugging the foliage around the gift box.
-  // Sub-bloom palette: bright colored dots that read against the foliage
-  // WITHOUT stacking halos into a blowout over the gift (vision-gated).
+  // Sub-bloom colored-dot clusters (gift + bear): bright dots that read
+  // against the foliage WITHOUT stacking halos into blowouts (additive
+  // sprites stack — vision-gated twice).
+  const CC = [
+    [1.05, 0.80, 0.44], [1.30, 0.42, 0.38], [0.40, 1.15, 0.44],
+    [0.40, 0.62, 1.30], [1.30, 0.44, 0.85], [0.40, 1.05, 1.15],
+  ];
+  const CW = [0.30, 0.18, 0.18, 0.16, 0.10, 0.08];
+  // --- gift-box cluster ---
   {
     const gx = -2.05, gy = 0.34, gz = 2.28;   // gift anchor (matches gift group)
     const outA = Math.atan2(gz, gx);          // outward from the tree axis
-    const CC = [
-      [1.05, 0.80, 0.44], [1.30, 0.42, 0.38], [0.40, 1.15, 0.44],
-      [0.40, 0.62, 1.30], [1.30, 0.44, 0.85], [0.40, 1.05, 1.15],
-    ];
-    const CW = [0.30, 0.18, 0.18, 0.16, 0.10, 0.08];
     for (let i = 0; i < 4; i++) {
       const s = new THREE.Sprite(twMat.clone());
       let r = Math.random(), acc = 0, ci = 0;
@@ -651,6 +652,30 @@ const twinks = [];
       s.position.set(gx + Math.cos(a) * rr,
                      gy + 0.05 + Math.random() * 0.38,
                      gz + Math.sin(a) * rr);
+      s.renderOrder = 7;
+      deco.add(s);
+      twinks.push({ sprite: s, base, cluster: true,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 1.4 + Math.random() * 2.0 });
+    }
+  }
+  // --- teddy-bear cluster: lights near the bear so no decoration reads flat
+  {
+    const bx = 0.33, by = 1.45, bz = 3.02;   // bear anchor (matches bear group)
+    const outA = Math.atan2(bz, bx);          // outward from the tree axis
+    for (let i = 0; i < 4; i++) {
+      const s = new THREE.Sprite(twMat.clone());
+      let r = Math.random(), acc = 0, ci = 0;
+      for (let k = 0; k < CW.length; k++) { acc += CW[k]; if (r <= acc) { ci = k; break; } }
+      const c = CC[ci];
+      s.material.color.setRGB(c[0], c[1], c[2]);
+      const base = 0.12 + Math.random() * 0.05;
+      s.scale.set(base, base, 1);
+      const a = outA + (i / 3 - 0.5) * 2.2;   // wide arc: no additive overlap
+      const rr = 0.45 + Math.random() * 0.17;
+      s.position.set(bx + Math.cos(a) * rr,
+                     by - 0.05 + Math.random() * 0.45,
+                     bz + Math.sin(a) * rr);
       s.renderOrder = 7;
       deco.add(s);
       twinks.push({ sprite: s, base, cluster: true,

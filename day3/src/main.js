@@ -1856,8 +1856,6 @@ const LensShader = {
     uExposure: { value: 1.0 },      // JS-driven: metering adaptation
     uFade: { value: 0.0 },          // JS-driven: boot fade-in
     uZoomBlur: { value: 0.0 },      // JS-driven: shake pulse
-    uLeak: { value: 0.20 },         // breathing film light leak
-    uDust: { value: 0.05 },         // sensor dust specks
     uSpikes: { value: 0.0 },        // JS-driven: star-filter spikes at the fire
     uAnamorphic: { value: 0.0 },    // JS-driven: cyan streaks on bright areas
   },
@@ -1872,7 +1870,7 @@ const LensShader = {
     uniform float uTime, uVignette, uAberration, uGrain;
     uniform float uDistort, uHalation, uGodRays;
     uniform vec2 uFireNDC;
-    uniform float uExposure, uFade, uZoomBlur, uLeak, uDust, uSpikes, uAnamorphic, uDiffusion;
+    uniform float uExposure, uFade, uZoomBlur, uSpikes, uAnamorphic, uDiffusion;
     varying vec2 vUv;
     // Interleaved Gradient Noise — artifact-free dither. The old sin-hash
     // (fract(sin(dot)·43758)) aliased into visible lattice moire on smooth
@@ -1982,14 +1980,10 @@ const LensShader = {
       float lum = dot(col, vec3(0.299, 0.587, 0.114));
       // 6) vignette
       col *= 1.0 - uVignette * smoothstep(0.42, 1.25, d * 1.41421);
-      // 7) film light leak — slow-breathing warm corner glow
-      float leak = smoothstep(0.85, 0.0, length((uv - vec2(0.0, 0.04)) * vec2(1.7, 1.0)))
-                 * (0.6 + 0.4 * sin(uTime * 0.23));
-      col += vec3(1.0, 0.45, 0.18) * leak * uLeak;
-      col += (ign(gl_FragCoord.xy + vec2(uTime * 13.7)) - 0.5) * 0.006;  // dither: kills banding
-      // 8) sensor dust — sparse dark specks, static like real sensor dirt
-      float dust = step(0.99965, ign(floor(gl_FragCoord.xy / 3.4)));
-      col *= 1.0 - dust * uDust * 2.0;
+      // 7+8) film light leak + sensor dust REMOVED per User ("remove sensor
+      // dusts and breathing light leak") — clean corners, no specks. The
+      // leak's own ±0.006 dither went with it; the global ±0.5 LSB banding
+      // dither in 10b remains.
       // 9) exposure adaptation + boot fade
       col *= uExposure * uFade;
       // 10) animated film grain — LUMINANCE-SCALED: invisible on near-black

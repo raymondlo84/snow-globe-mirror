@@ -180,13 +180,15 @@ Never break what already works.
   14-step dithered march WITH LOCAL FALLOFF exp(-d·7) from the fire (without
   it the march accumulated bright globe content into the distant dark
   flanks — visible as concentric arc banding), vignette 0.34, CA 0.0022,
-  sensor dust, breathing light leak 0.20, boot fade, metering dip on
+  boot fade, metering dip on
   setNight (expoAnim 0.80), zoom-blur pulse on shakeGlobe (zoomPulse;
   test hook __mirror.setZoomPulse). Split-tone grade REMOVED per User
-  ("remove the split tone grade") — neutral color now; do not re-add. Film grain 0.032 is LUMINANCE-SCALED
+  ("remove the split tone grade") — neutral color now; do not re-add.
+  Sensor dust + breathing light leak REMOVED per User ("remove sensor dusts
+  and breathing light leak") — clean corners, no specks; do not re-add. Film grain 0.032 is LUMINANCE-SCALED
   (smoothstep(0.08, 0.45, lum): invisible on near-black backgrounds — the
   dither pattern itself read as banding/mottle there — full in mids and
-  highlights). All dither/noise (grain, dust, leak, god-ray march) uses
+  highlights). All dither/noise (grain, god-ray march) uses
   Interleaved Gradient Noise `ign()`, NEVER a sin-hash (fract(sin(dot)·
   43758)): at grain frequencies the sin-hash aliases into a visible lattice
   moire on smooth gradients. A final ±0.5 LSB full-range IGN dither breaks

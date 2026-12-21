@@ -74,6 +74,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
+const BASE_EXPOSURE = renderer.toneMappingExposure;  // the HDR toggle scales THIS, never clobbers it
 renderer.shadowMap.enabled = !IS_MOBILE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.info.autoReset = false;   // manual reset in animate() for true per-frame stats
@@ -2134,12 +2135,49 @@ const State = {
   lightOn: true,    // default ON — the light has no browser restrictions
   musicOn: false,   // default OFF — flipping it on is a gesture: audio starts cleanly
   night: ENV.night,
+  hdrOn: false,     // HDR mode: Display-P3 wide gamut + extended tone range (opt-in)
+  hdrP3: false,     // true when the browser actually accepted the P3 buffer tag
   // Legacy 3-position view for debug hooks / old scripts: OFF / MUSIC / ON
   get switchPos() {
     if (!this.musicOn) return 'OFF';
     return this.lightOn ? 'ON' : 'MUSIC';
   },
 };
+
+// --- HDR mode (User: "create hdr toggle button so i can test it on iphone") ---
+// Research (Dec 2026 — three.js r169 + WebKit/Chromium/W3C status):
+//  • The scene ALREADY renders in HDR internally: HalfFloat composer targets
+//    hold values above 1.0 and ACES tone-maps at the end ("HDR rendering").
+//  • True per-pixel HDR DISPLAY output (PQ/HLG, luminance above SDR white)
+//    is NOT available from a WebGL canvas on iPhone Safari: WebKit bug
+//    276502 (reopened) — "Canvas WebGL: HDR not supported yet"; Chrome has
+//    it behind chrome://flags; WebGPU HDR is Safari Tech Preview only. No
+//    toggle can make an iPhone panel emit true HDR from WebGL today.
+//  • What iPhone Safari DOES support: Display P3 wide gamut (iOS 15.1+;
+//    gl.drawingBufferColorSpace is Baseline 2024), and three.js r169 has
+//    first-class support — setting outputColorSpace = DisplayP3ColorSpace
+//    encodes the output through the LinearSRGB→LinearDisplayP3 gamut matrix
+//    + sRGB transfer AND auto-tags the drawing buffer 'display-p3'.
+// This toggle = accurate P3 wide-gamut output + base exposure ×1.15
+// (extended highlight headroom — the perceivable "HDR" difference on any
+// device; on the iPhone's P3 panel the colors render through the wide-gamut
+// pipeline instead of being squeezed into sRGB).
+const HDR_EXPOSURE = 1.15;
+function setHdr(on) {
+  const gl = renderer.getContext();
+  const p3capable = 'drawingBufferColorSpace' in gl;
+  State.hdrOn = on;
+  State.hdrP3 = false;
+  if (on && p3capable) {
+    renderer.outputColorSpace = THREE.DisplayP3ColorSpace;  // r169 encodes P3 + tags buffer
+    if (gl.drawingBufferColorSpace === 'display-p3') State.hdrP3 = true;
+    else renderer.outputColorSpace = THREE.SRGBColorSpace;  // browser rejected the tag
+  } else {
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+  }
+  renderer.toneMappingExposure = BASE_EXPOSURE * (on ? HDR_EXPOSURE : 1.0);
+  syncSwitchUI();
+}
 
 function setLight(on) {
   State.lightOn = on;
@@ -2178,6 +2216,11 @@ function syncSwitchUI() {
   ms.classList.toggle('pending', blocked);
   ms.setAttribute('aria-checked', String(State.musicOn));
   if (mlbl) mlbl.textContent = blocked ? '🎵 tap for music' : '🎵 MUSIC';
+  const hs = document.getElementById('hdr-sw');
+  if (hs) {
+    hs.classList.toggle('on', State.hdrOn);
+    hs.setAttribute('aria-checked', String(State.hdrOn));
+  }
 }
 
 function setLightToggle(on) {
@@ -2301,6 +2344,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'n' || e.key === 'N') setNight(!State.night);
   else if (e.key === 'm' || e.key === 'M') musicClickAction();
   else if (e.key === 'l' || e.key === 'L') setLightToggle(!State.lightOn);
+  else if (e.key === 'h' || e.key === 'H') setHdr(!State.hdrOn);
   else if (e.key >= '1' && e.key <= '8') {
     const i = parseInt(e.key, 10) - 1;
     if (!State.musicOn) setMusicToggle(true);
@@ -2315,13 +2359,16 @@ const UI = {
   init() {
     const lightSw = document.getElementById('light-sw');
     const musicSw = document.getElementById('music-sw');
+    const hdrSw = document.getElementById('hdr-sw');
     lightSw.addEventListener('click', () => setLightToggle(!State.lightOn));
     musicSw.addEventListener('click', () => musicClickAction());
+    if (hdrSw) hdrSw.addEventListener('click', () => setHdr(!State.hdrOn));
     const togKeys = (el, fn) => el.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
     });
     togKeys(lightSw, () => setLightToggle(!State.lightOn));
     togKeys(musicSw, () => musicClickAction());
+    if (hdrSw) togKeys(hdrSw, () => setHdr(!State.hdrOn));
     document.getElementById('btn-next').addEventListener('click', () => {
       if (!State.musicOn) setMusicToggle(true);
       else Music.next();
@@ -2530,6 +2577,7 @@ if (Q.has('ff')) {
 }
 
 UI.init();
+if (param('hdr', '0') === '1') setHdr(true);   // ?hdr=1 — HDR mode for device testing
 
 // Default state: night ambience + LIGHT on (instant — no browser policy on
 // visuals). MUSIC is OFF by default: flipping it on is a click/keypress, so
@@ -2554,7 +2602,7 @@ window.__mirror = {
   music: Music,
   glitter,
   shake: shakeGlobe,
-  setSwitch, setNight, setLightToggle, setMusicToggle,
+  setSwitch, setNight, setLightToggle, setMusicToggle, setHdr,
   songs: SONGS,
   dome, baseGroup, interior, deco,
   auroraSky, auroraSkyUniforms,

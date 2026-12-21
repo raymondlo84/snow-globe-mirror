@@ -113,6 +113,19 @@ Never break what already works.
   vision-gate the close-up (cam 1.4,4.2,4.4 → 0.1,3.7,0.8) before touching
   these values. Never re-raise the spill or re-whiten the flame emissive:
   the cone may clip, the snowman may not.
+- **HDR toggle** (✨ HDR pill / `h` key / `?hdr=1`): Display-P3 wide-gamut
+  output — three.js r169 first-class (`outputColorSpace =
+  DisplayP3ColorSpace` encodes the P3 gamut matrix + auto-tags
+  `gl.drawingBufferColorSpace`) + base exposure ×1.15. BASE_EXPOSURE
+  (1.05) is captured at setup; the toggle SCALES it, never clobbers it
+  (off must restore exactly 1.05). P3 capability check: `'drawingBufferColorSpace'
+  in gl` + readback; fallback = sRGB + exposure only. RESEARCH (Dec 2026):
+  true per-pixel HDR display output (PQ/HLG above SDR white) is NOT
+  available from a WebGL canvas on iPhone Safari (WebKit bug 276502,
+  reopened; Chrome = chrome://flags only; WebGPU HDR = Safari Tech
+  Preview) — NEVER claim this toggle produces true HDR on an iPhone; it
+  produces wide gamut + extended range. The scene always renders in HDR
+  internally (HalfFloat composer targets).
 - **Dome reads as GLASS, never milky** (User: "the dome seems too white or
   bright, adjust it so it feels more like glass"): body tint weight 0.15
   (near-invisible), rim = pow(1-NdV, 3.6) — THIN cool blue (0.55,0.68,0.85)

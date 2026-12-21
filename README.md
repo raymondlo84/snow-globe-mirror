@@ -187,3 +187,25 @@ the opaque globe/base through the depth test (additive, `depthWrite:false`,
 `pow`) and outputs **linear** colors (sRGB→linear in-shader) so the HDR
 composer's OutputPass can't gamma-amplify the curtains into bright banded
 arcs. Exposed on `window.__mirror.auroraSkyUniforms.uNight` for probing.
+## HDR mode (✨ toggle)
+
+**What it does**: switches the renderer to **Display-P3 wide-gamut
+output** — three.js r169 encodes the final image through the
+Linear-sRGB → Display-P3 gamut matrix + sRGB transfer and tags the WebGL
+drawing buffer `display-p3` automatically — and opens the tone range with
+base exposure ×1.15. On an iPhone (P3 panel, Safari 15.1+) colors render
+through the wide-gamut pipeline instead of being squeezed into sRGB, and
+highlights breathe a little. Toggle: the ✨ HDR pill, the `h` key, or
+`?hdr=1`. If a browser refuses the P3 tag, the toggle degrades gracefully
+to exposure-only.
+
+**Honest limitation (research, Dec 2026)**: true per-pixel HDR *display*
+output (PQ/HLG — luminance above SDR white) is **not available from a
+WebGL canvas on iPhone Safari** (WebKit bug 276502, reopened: "Canvas
+WebGL: HDR not supported yet"; Chrome: behind `chrome://flags`; WebGPU
+HDR: Safari Tech Preview only). This scene already *renders* in HDR
+internally (HalfFloat composer targets hold values above 1.0; ACES
+tone-maps at the end) — the toggle is the best *output* path WebGL can
+take on an iPhone today: accurate wide gamut + extended range. A true HDR
+panel will light up when WebGPU HDR ships in stable Safari (or via a
+native EDR app).

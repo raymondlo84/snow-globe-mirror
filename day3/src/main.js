@@ -162,7 +162,7 @@ scene.add(rim);
 
 // the product's warm-white LED: lives at the campfire inside the dome
 const ledLight = new THREE.PointLight(0xffb347, 0.0, 7.5, 2.0);
-ledLight.position.set(0.15, 3.75, 1.0);
+ledLight.position.set(0.15, 4.5, 1.40);   // at the fire's z: warms the pool side, off the snowman's face (4cd at 0.9 = clipped white body)
 scene.add(ledLight);
 
 // soft warm fill from the LED so the whole scene glows when ON
@@ -172,7 +172,7 @@ scene.add(ledFill);
 
 // secondary flickering fire light — local warmth on the snowman & snow
 const ledFire2 = new THREE.PointLight(0xff8c2a, 0.0, 2.5, 2.0);
-ledFire2.position.set(0.18, CFG.floorY + 0.5, 1.12);
+ledFire2.position.set(0.18, CFG.floorY + 1.0, 1.60);   // above the flame cone: warms snowman & pool without blowing out the flames
 scene.add(ledFire2);
 
 // ---------------------------------------------------------------------------
@@ -1184,16 +1184,20 @@ const logMat = new THREE.MeshStandardMaterial({
   }
 }
 // layered flames: outer / mid / core, each flickering on its own rhythm
+// Dark albedo + strong amber emissive: the flames glow from within and stay
+// immune to the nearby LED blast (bright albedo + 4 cd point light = white-hot
+// blowout that erased the flame shape and merged it with the snowman —
+// vision-gated twice before landing here).
 const flameMat = new THREE.MeshStandardMaterial({
-  color: 0xff6a00, emissive: 0xff7a1a, emissiveIntensity: 0.25,
+  color: 0x2a0d02, emissive: 0xff7a1a, emissiveIntensity: 0.25,
   roughness: 0.6, transparent: true, opacity: 0.96, depthWrite: false,
 });
 const flameMidMat = new THREE.MeshStandardMaterial({
-  color: 0xff9d2a, emissive: 0xffa733, emissiveIntensity: 0.3,
+  color: 0x331503, emissive: 0xffa733, emissiveIntensity: 0.3,
   roughness: 0.55, transparent: true, opacity: 0.97, depthWrite: false,
 });
 const flameCoreMat = new THREE.MeshStandardMaterial({
-  color: 0xffa733, emissive: 0xff9d2a, emissiveIntensity: 0.4,
+  color: 0x3a1a04, emissive: 0xff9d2a, emissiveIntensity: 0.4,
   roughness: 0.5, transparent: true, opacity: 1.0, depthWrite: false,
 });
 const flame = cone(0.13, 0.62, flameMat, 0, 0.34, 0, fireGroup, 14);
@@ -1249,7 +1253,7 @@ const emberMat = new THREE.PointsMaterial({
 const embers = new THREE.Points(emberGeo, emberMat);
 embers.frustumCulled = false;
 fireGroup.add(embers);
-fireGroup.position.set(0.18, CFG.floorY + 0.06, 1.12);
+fireGroup.position.set(0.18, CFG.floorY + 0.06, 1.49);   // breathing room from the snowman (user note)
 interior.add(fireGroup);
 
 // ---------------------------------------------------------------------------
@@ -1326,7 +1330,7 @@ function burstSparks() {
     d.life = 0.8 + Math.random() * 0.8;
     d.age = 0;
     d.x = (Math.random() - 0.5) * 0.5 + 0.18;
-    d.z = (Math.random() - 0.5) * 0.5 + 1.12;
+    d.z = (Math.random() - 0.5) * 0.5 + 1.49;   // sparks spawn at the fire
     d.y = CFG.floorY + 0.15 + Math.random() * 0.3;
     d.vx = (Math.random() - 0.5) * 0.7;
     d.vz = (Math.random() - 0.5) * 0.7;
@@ -1800,9 +1804,12 @@ function setLight(on) {
   ledLight.intensity = on ? 4.0 : 0.0;
   ledFill.intensity = on ? 1.0 : 0.0;
   ledFire2.intensity = on ? 1.0 : 0.0;
-  flameMat.emissiveIntensity = on ? 0.85 : 0.25;
-  flameMidMat.emissiveIntensity = on ? 0.95 : 0.3;
-  flameCoreMat.emissiveIntensity = on ? 1.05 : 0.4;
+  // ON values scaled down: three emissive cones stack — the old
+  // 0.85/0.95/1.05 clipped the core to white and bloomed a giant halo
+  // (vision-gated). Stacked R now ~1.35: bright amber, gentle halo.
+  flameMat.emissiveIntensity = on ? 0.40 : 0.25;
+  flameMidMat.emissiveIntensity = on ? 0.45 : 0.3;
+  flameCoreMat.emissiveIntensity = on ? 0.50 : 0.4;
   glowMat.opacity = on ? 0.12 : 0.0;
   poolMat.opacity = on ? 0.20 : 0.0;
   logMat.emissive.setHex(on ? 0x5a1e05 : 0x000000);

@@ -1804,14 +1804,14 @@ function setLight(on) {
   ledLight.intensity = on ? 4.0 : 0.0;
   ledFill.intensity = on ? 1.0 : 0.0;
   ledFire2.intensity = on ? 1.0 : 0.0;
-  // ON values scaled down: three emissive cones stack — the old
-  // 0.85/0.95/1.05 clipped the core to white and bloomed a giant halo
-  // (vision-gated). Stacked R now ~1.35: bright amber, gentle halo.
-  flameMat.emissiveIntensity = on ? 0.40 : 0.25;
-  flameMidMat.emissiveIntensity = on ? 0.45 : 0.3;
-  flameCoreMat.emissiveIntensity = on ? 0.50 : 0.4;
-  glowMat.opacity = on ? 0.12 : 0.0;
-  poolMat.opacity = on ? 0.20 : 0.0;
+  // ON values: bright amber fire that CROSSES the bloom threshold
+  // (stacked luminance ~1.05-1.15 — visible warm halo, orange core, NOT
+  // the old 0.85/0.95/1.05 white blowout, and not the too-dim 0.40 tier).
+  flameMat.emissiveIntensity = on ? 0.68 : 0.25;
+  flameMidMat.emissiveIntensity = on ? 0.76 : 0.3;
+  flameCoreMat.emissiveIntensity = on ? 0.85 : 0.4;
+  glowMat.opacity = on ? 0.26 : 0.0;
+  poolMat.opacity = on ? 0.28 : 0.0;
   logMat.emissive.setHex(on ? 0x5a1e05 : 0x000000);
   logMat.emissiveIntensity = on ? 0.9 : 0.0;
   domeUniforms.uFire.value = on ? 1.0 : 0.0;
@@ -2088,8 +2088,8 @@ function animate() {
   if (State.lightOn) {
     ledLight.intensity = 4.0 * flick;
     ledFire2.intensity = 1.0 * flick2;
-    glowMat.opacity = 0.09 + 0.05 * flick;
-    poolMat.opacity = 0.16 + 0.05 * flick3;
+    glowMat.opacity = 0.22 + 0.09 * flick;
+    poolMat.opacity = 0.24 + 0.07 * flick3;
   }
 
   // dome shader camera position

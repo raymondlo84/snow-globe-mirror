@@ -100,9 +100,12 @@ Never break what already works.
   the cluster (additive sprites stack into white blowouts).
 - **Campfire fix is locked** (User: snowman was too close to the fire):
   fire at z 1.49 (embers ride with fireGroup; burstSparks spawn z matches);
-  flames = dark burnt-amber albedo + emissive 0.40/0.45/0.50 ON (three
-  stacked cones must sum under clipping — the old 0.85/0.95/1.05 was a
-  white blowout with a giant halo); ledLight raised to y 4.5 at the fire's
+  flames = dark burnt-amber albedo + emissive 0.68/0.76/0.85 ON + glow
+  sprite 0.26 / pool 0.28 — the stacked luminance MUST cross the bloom
+  threshold (~1.05-1.15): the old 0.85/0.95/1.05 was a white blowout with
+  a giant halo, and the 0.40 tier read as the fire being OFF (user:
+  "make the fire cone lots brighter"). Keep the sum bright-amber, never
+  white, never dim; ledLight raised to y 4.5 at the fire's
   z 1.40 (never park it near the snow or the white snowman body — 4 cd
   decay-2 scorch); ledFire2 above the flame cone (never INSIDE it).
   Vision-gated at front/side/close-up + gallery sheet — keep all of it.

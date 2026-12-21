@@ -1,5 +1,11 @@
 # snow-globe-mirror
 
+### [▶ Open the live demo →](https://raymondlo84.github.io/snow-globe-mirror/)
+
+[![Live demo — a real-time 3D snow globe you can spin, tap, light, and play](screenshots/demo-loop.gif)](https://raymondlo84.github.io/snow-globe-mirror/)
+
+*↑ the live demo, spinning in real time — [open it interactive →](https://raymondlo84.github.io/snow-globe-mirror/): spin it, tap to swirl the snow, flip the 💡 light, play the 🎵 8-song music box, toggle ✨ HDR.*
+
 A faithful web replica of the **Glitzhome 150mm Christmas Resin Lighted Musical
 Snowflakes Snowman Waterglobe** (Model #2040300004, Home Depot Internet #337332485,
 EAN 6926783220432) — the 7.75" H lighted musical snowman water globe.

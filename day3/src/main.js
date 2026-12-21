@@ -131,6 +131,21 @@ function paintBackground(top, bot) {
   grad.addColorStop(1, '#' + bot.getHexString());
   bgCtx.fillStyle = grad;
   bgCtx.fillRect(0, 0, 2, 256);
+  // per-row 8-bit dither at the source: the stretched gradient posterizes
+  // into visible bands without this (same noise across both columns keeps
+  // it seam-free; rows land ~3px tall on screen)
+  const img = bgCtx.getImageData(0, 0, 2, 256);
+  const d = img.data;
+  for (let y = 0; y < 256; y++) {
+    const n = (Math.random() - 0.5) * 2.4;
+    for (let x = 0; x < 2; x++) {
+      const i = (y * 2 + x) * 4;
+      d[i]     = Math.max(0, Math.min(255, d[i] + n));
+      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+    }
+  }
+  bgCtx.putImageData(img, 0, 0);
   bgTexture.needsUpdate = true;
 }
 paintBackground(ENV.day.bgTop, ENV.day.bgBot);
@@ -683,6 +698,39 @@ const twinks = [];
                     phase: Math.random() * Math.PI * 2,
                     speed: 1.4 + Math.random() * 2.0 });
     }
+  }
+}
+// --- anamorphic streaks on the garland bulbs: the anamorphic-lens
+// signature — thin horizontal cyan flares on bright point lights --------
+const garlandStreaks = [];
+{
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const ctx = cv.getContext('2d');
+  ctx.save();
+  ctx.translate(64, 64);
+  ctx.scale(1, 0.09);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 64);
+  g.addColorStop(0, 'rgba(235,248,255,0.95)');
+  g.addColorStop(0.2, 'rgba(170,220,255,0.5)');
+  g.addColorStop(1, 'rgba(120,180,255,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, 64, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  const stTex = new THREE.CanvasTexture(cv);
+  stTex.colorSpace = THREE.SRGBColorSpace;
+  let idx = 0;
+  for (const t of twinks) {
+    if (t.cluster || idx++ % 6 !== 0) continue;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: stTex, color: 0x9fd8ff, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthTest: true, depthWrite: false,
+    }));
+    s.scale.set(1.5, 0.16, 1);
+    s.position.copy(t.sprite.position);
+    s.renderOrder = 8;
+    deco.add(s);
+    garlandStreaks.push(s);
   }
 }
 // warm accent light so the gift box itself is lit (follows the LIGHT toggle)
@@ -1311,9 +1359,9 @@ if (!FLARE_OFF) {
   flareStreak = mk(streakTex, 0xd6e4ff, 2.4, 0.42);
   // ghosts: mirrored across screen center, at fractions of the camera->fire ray
   for (const gd of [
-    { f: 0.55, t: 0.30, map: ringTex, color: 0x9fc0ff, size: 0.42, op: 0.50 },
-    { f: 1.15, t: 0.45, map: hexTex, color: 0xffd9a0, size: 0.32, op: 0.42 },
-    { f: 1.75, t: 0.60, map: glowTex, color: 0xbfe0ff, size: 0.65, op: 0.30 },
+    { f: 0.55, t: 0.30, map: ringTex, color: 0x9fc0ff, size: 0.42, op: 0.55 },
+    { f: 1.15, t: 0.45, map: hexTex, color: 0xffd9a0, size: 0.32, op: 0.48 },
+    { f: 1.75, t: 0.60, map: glowTex, color: 0xbfe0ff, size: 0.65, op: 0.36 },
   ]) {
     const s = mk(gd.map, gd.color, gd.size, gd.size);
     flareGhosts.push({ sprite: s, f: gd.f, t: gd.t, op: gd.op });
@@ -1772,6 +1820,7 @@ function updateFireFx(dt, time) {
 // Bloom composer (desktop default; ?bloom=off|half|full)
 // ---------------------------------------------------------------------------
 let composer = null, bloomPass = null, bloomScale = 1.0, lensPass = null;
+let fadeAnim = 0, expoAnim = 1, zoomPulse = 0;   // lens FX state: boot fade, metering, shake pulse
 // Camera lens pass: gentle vignette + edge-only chromatic aberration +
 // animated film grain — the "shot through a real lens" finish.
 const LensShader = {
@@ -1782,6 +1831,18 @@ const LensShader = {
     uVignette: { value: 0.34 },
     uAberration: { value: 0.0022 },
     uGrain: { value: 0.032 },
+    uDistort: { value: 0.018 },     // barrel lens warp
+    uGrade: { value: 0.55 },        // split-tone grade mix
+    uHalation: { value: 0.45 },     // red-orange film halo
+    uGodRays: { value: 0.0 },       // JS-driven: fire visibility
+    uFireNDC: { value: new THREE.Vector2() },
+    uExposure: { value: 1.0 },      // JS-driven: metering adaptation
+    uFade: { value: 0.0 },          // JS-driven: boot fade-in
+    uZoomBlur: { value: 0.0 },      // JS-driven: shake pulse
+    uLeak: { value: 0.20 },         // breathing film light leak
+    uDust: { value: 0.05 },         // sensor dust specks
+    uSpikes: { value: 0.0 },        // JS-driven: star-filter spikes at the fire
+    uAnamorphic: { value: 0.0 },    // JS-driven: cyan streaks on bright areas
   },
   vertexShader: /* glsl */`
     varying vec2 vUv;
@@ -1792,6 +1853,9 @@ const LensShader = {
   fragmentShader: /* glsl */`
     uniform sampler2D tDiffuse;
     uniform float uTime, uVignette, uAberration, uGrain;
+    uniform float uDistort, uGrade, uHalation, uGodRays;
+    uniform vec2 uFireNDC;
+    uniform float uExposure, uFade, uZoomBlur, uLeak, uDust, uSpikes, uAnamorphic;
     varying vec2 vUv;
     float hash21(vec2 p) {
       return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -1800,13 +1864,86 @@ const LensShader = {
       vec2 uv = vUv;
       vec2 c = uv - 0.5;
       float d = length(c);
+      // 1) barrel distortion — subtle lens-curvature warp
+      vec2 suv = 0.5 + c * (1.0 + uDistort * d * d);
       vec2 dir = d > 1e-5 ? c / d : vec2(0.0);
       float ab = uAberration * d * d;            // edges only, subtle
       vec3 col = vec3(
-        texture2D(tDiffuse, uv + dir * ab).r,
-        texture2D(tDiffuse, uv).g,
-        texture2D(tDiffuse, uv - dir * ab).b);
+        texture2D(tDiffuse, suv + dir * ab).r,
+        texture2D(tDiffuse, suv).g,
+        texture2D(tDiffuse, suv - dir * ab).b);
+      // 2) god rays — radial shafts converging on the fire
+      if (uGodRays > 0.001) {
+        vec2 fireUV = uFireNDC * 0.5 + 0.5;
+        vec2 rd = (fireUV - suv) * 0.0714;   // 14 steps reach fireUV exactly
+        vec3 acc = vec3(0.0);
+        float w = 1.0;
+        vec2 p = suv;
+        for (int i = 0; i < 14; i++) {
+          p += rd;
+          // per-sample dither: breaks the stepped concentric rings the
+          // march would otherwise leave in smooth gradients
+          acc += max(texture2D(tDiffuse, p).rgb - 0.35, vec3(0.0)) * w
+               * (0.85 + 0.3 * hash21(p * 57.0));
+          w *= 0.82;
+        }
+        col += acc * 0.13 * uGodRays;
+      }
+      // 2b) star-filter diffraction spikes at the fire — rendered in the
+      // lens pass (post-bloom) so the scene's own glow can't swallow them
+      if (uSpikes > 0.001) {
+        vec2 fireUV = uFireNDC * 0.5 + 0.5;
+        vec2 dv = (uv - fireUV) * vec2(1.55, 1.0);
+        float r = length(dv);
+        float a = atan(dv.y, dv.x);
+        float spike = pow(abs(cos(a * 3.0)), 30.0);   // 6 narrow lobes
+        col += vec3(1.0, 0.82, 0.55) * spike * exp(-r * 7.5) * uSpikes;
+      }
+      // 2c) anamorphic streak — horizontal cyan smear of bright areas
+      if (uAnamorphic > 0.001) {
+        vec3 sm = vec3(0.0);
+        for (int i = -6; i <= 6; i++) {
+          vec3 s = texture2D(tDiffuse, suv + vec2(float(i) * 0.012, 0.0)).rgb;
+          sm += max(s - 0.52, vec3(0.0));
+        }
+        col += (sm / 13.0) * vec3(0.10, 0.50, 1.0) * uAnamorphic;
+      }
+      // 3) halation — red-orange film halo around bright areas
+      if (uHalation > 0.001) {
+        vec3 hal = vec3(0.0);
+        for (int i = 0; i < 6; i++) {
+          float a = float(i) * 1.0472;
+          vec3 s = texture2D(tDiffuse, suv + vec2(cos(a), sin(a)) * 0.014).rgb;
+          hal += max(s - 0.65, vec3(0.0));
+        }
+        col += (hal / 6.0) * vec3(1.0, 0.28, 0.12) * uHalation * 2.2;
+      }
+      // 4) zoom blur — radial pull during shake bursts
+      if (uZoomBlur > 0.001) {
+        vec3 zb = vec3(0.0);
+        for (int i = 1; i <= 5; i++) {
+          zb += texture2D(tDiffuse, suv - c * uZoomBlur * float(i) * 0.2).rgb;
+        }
+        col = mix(col, zb / 5.0, clamp(uZoomBlur * 18.0, 0.0, 0.85));
+      }
+      // 5) cinematic split-tone grade + gentle saturation
+      float lum = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(vec3(lum), col, 1.0 + 0.10 * uGrade);
+      col += vec3(-0.018, 0.004, 0.042) * (1.0 - lum) * uGrade;   // teal shadows
+      col += vec3(0.040, 0.018, -0.022) * lum * uGrade;           // warm highlights
+      // 6) vignette
       col *= 1.0 - uVignette * smoothstep(0.42, 1.25, d * 1.41421);
+      // 7) film light leak — slow-breathing warm corner glow
+      float leak = smoothstep(0.85, 0.0, length((uv - vec2(0.0, 0.04)) * vec2(1.7, 1.0)))
+                 * (0.6 + 0.4 * sin(uTime * 0.23));
+      col += vec3(1.0, 0.45, 0.18) * leak * uLeak;
+      col += (hash21(uv * 331.0 + uTime * 13.7) - 0.5) * 0.006;  // dither: kills banding
+      // 8) sensor dust — sparse dark specks, static like real sensor dirt
+      float dust = step(0.99965, hash21(floor(uv * 460.0)));
+      col *= 1.0 - dust * uDust * 2.0;
+      // 9) exposure adaptation + boot fade
+      col *= uExposure * uFade;
+      // 10) animated film grain
       col += (hash21(uv * 913.0 + vec2(uTime * 57.3, uTime * 41.7)) - 0.5) * uGrain;
       gl_FragColor = vec4(col, 1.0);
     }`,
@@ -2064,6 +2201,7 @@ function setNight(night) {
   paintBackground(e.bgTop, e.bgBot);
   if (bloomPass) bloomPass.strength = night ? 0.55 : 0.5;
   auroraNightTarget = night ? 1.0 : 0.0;   // sky curtains fade in animate()
+  expoAnim = 0.80;                         // lens: metering dip, recovers in animate()
   const btn = document.getElementById('btn-day');
   btn.textContent = night ? '🌙 Night' : '☀️ Day';   // label shows the CURRENT mode
   btn.classList.toggle('on', night);
@@ -2079,6 +2217,7 @@ function shakeGlobe() {
   if (now < shakeCooldown) return;
   shakeCooldown = now + 350;
   glitter.shakeEnergy = 1.0;
+  zoomPulse = 1.0;      // lens: radial zoom-blur pulse
   burstSparks();   // golden sparkle burst from the campfire
   // dome wobble (damped spring)
   wobble.velX += (Math.random() - 0.5) * 2.0;
@@ -2256,8 +2395,31 @@ function animate() {
     flareGlow.material.opacity = 0.85 * flicker * vis;
     flareStreak.material.opacity = 0.45 * flicker * vis;
     for (const g of flareGhosts) g.sprite.material.opacity = g.op * flicker * vis;
+    // god rays ride the same visibility (occlusion fade + LIGHT toggle)
+    if (lensPass) {
+      lensPass.uniforms.uGodRays.value = behind ? 0 : flareFade * (State.lightOn ? 0.9 : 0);
+      lensPass.uniforms.uSpikes.value = behind ? 0 : flareFade * (State.lightOn ? 0.48 : 0);
+      lensPass.uniforms.uFireNDC.value.set(_ndcV.x, _ndcV.y);
+    }
   }
-  if (lensPass) lensPass.uniforms.uTime.value = time;
+  // lens pass: boot fade + metering adaptation + shake zoom pulse
+  fadeAnim = Math.min(1, fadeAnim + dt * 1.1);
+  expoAnim += (1 - expoAnim) * Math.min(1, dt * 3.2);
+  zoomPulse = Math.max(0, zoomPulse - dt * 2.4);
+  if (lensPass) {
+    const u = lensPass.uniforms;
+    u.uTime.value = time;
+    u.uFade.value = fadeAnim;
+    u.uExposure.value = expoAnim;
+    u.uZoomBlur.value = zoomPulse * 0.032;
+    u.uAnamorphic.value = State.lightOn ? 0.85 : 0.0;
+  }
+  // anamorphic garland streaks breathe with the light
+  for (const gs of garlandStreaks) {
+    gs.material.opacity = State.lightOn
+      ? 0.50 + 0.10 * Math.sin(time * 1.7 + gs.position.x * 3.1)
+      : 0;
+  }
 
   // dome shader camera position
   domeUniforms.uCamPos.value.copy(camera.position);
@@ -2334,6 +2496,8 @@ window.__mirror = {
   songs: SONGS,
   dome, baseGroup, interior, deco,
   auroraSky, auroraSkyUniforms,
+  lensPass, garlandStreaks,
+  setZoomPulse: (v) => { zoomPulse = v; },
 };
 document.getElementById('boot').classList.add('done');
 // a slow boot can leave the watchdog banner up; clear it once we're alive

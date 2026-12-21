@@ -110,14 +110,24 @@ Never break what already works.
   the snowman body — 4 cd decay-2 scorch). Vision-gated front/side +
   gallery sheet — keep the gap and the raised ledLight; the blaze values
   are the user's call.
-- **Camera lens FX are locked** (User: "add a few camera lens trick to make
-  the rendering more interesting, like lens flare"): flare at the fire's
-  heart (glow + anamorphic streak + 3 ghosts on the camera→fire line,
-  depth-tested, occlusion-faded via ray-vs-figure spheres, `?flare=0`
-  opts out) + LensPass after OutputPass (vignette 0.34 / aberration
-  0.0022 / grain 0.032). Keep the occlusion fade — a flare leaking
-  through the snowman reads as a bug. Don't crank CA/grain (product-demo
-  tasteful).
+- **Camera lens FX are locked** (User: "add a few camera lens trick..."
+  then "find 10 more camera and lens effects"): flare at the fire's heart
+  (glow + anamorphic streak + 3 ghosts, depth-tested, occlusion-faded via
+  ray-vs-figure spheres, `?flare=0` opts out) + LensPass after OutputPass:
+  barrel distortion 0.018, split-tone grade 0.55, halation 0.45, god rays
+  (uFireNDC tracks the flame, fades with occlusion), PASS-BASED star
+  spikes (uSpikes — scene sprites get swallowed by the fire's bloom; keep
+  them in the pass) + pass anamorphic streaks (uAnamorphic 0.85, cyan
+  (0.10,0.50,1.0) smear of bright areas, LIGHT-gated — reads warm on the
+  clipped fire core by physics, cyan at the halo edges), god rays as a
+  14-step per-sample-dithered march (stepped rings otherwise show in
+  smooth gradients), vignette 0.34, CA 0.0022, grain 0.032, sensor dust,
+  dithered breathing light leak 0.20, boot fade, metering dip on
+  setNight (expoAnim 0.80), zoom-blur pulse on shakeGlobe (zoomPulse;
+  test hook __mirror.setZoomPulse). The background canvas gradient is
+  per-row 8-bit dithered in paintBackground (posterization fix — keep
+  it). Keep the occlusion fade — a flare leaking through the snowman
+  reads as a bug. Don't crank CA/grain/dust (product-demo tasteful).
 
 ## Verification harness (scripts/)
 

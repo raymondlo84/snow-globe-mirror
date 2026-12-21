@@ -46,10 +46,12 @@ and education.
   sweep every bright area — rendered in the lens pass, post-bloom, so the
   scene's own glow can't swallow them; and the lens pass adds barrel
   distortion, god rays from the fire, film halation, a cinematic
-  split-tone grade, vignette, edge chromatic aberration, animated grain,
-  sensor dust, a dithered breathing light leak, auto-exposure adaptation
-  on the day/night toggle, a boot fade-in, and a zoom-blur pulse when you
-  shake the globe — `?flare=0` opts the fire FX out.
+  split-tone grade, vignette, edge chromatic aberration, luminance-scaled
+  animated grain, sensor dust, a dithered breathing light leak, auto-exposure
+  adaptation on the day/night toggle, a boot fade-in, and a zoom-blur pulse
+  when you shake the globe — `?flare=0` opts the fire FX out. Gradients render
+  banding-free: HDR float background quad, Interleaved Gradient Noise dither,
+  linear-space aurora.
 - **Music**: music-box synth playing the product's exact 8-song cycle:
   1. Jingle Bells  2. We Wish You A Merry Christmas  3. Silent Night
   4. Deck The Halls  5. Joy To The World  6. The First Noel
@@ -180,4 +182,6 @@ cylinder that surrounds the whole scene, so they read from every orbit angle.
 They fade out smoothly in day mode (`setNight`) and are occluded correctly by
 the opaque globe/base through the depth test (additive, `depthWrite:false`,
 `renderOrder:1`). The shader is NaN-safe (products of sines, no negative-base
-`pow`). Exposed on `window.__mirror.auroraSkyUniforms.uNight` for probing.
+`pow`) and outputs **linear** colors (sRGB→linear in-shader) so the HDR
+composer's OutputPass can't gamma-amplify the curtains into bright banded
+arcs. Exposed on `window.__mirror.auroraSkyUniforms.uNight` for probing.

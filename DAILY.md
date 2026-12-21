@@ -120,17 +120,37 @@ Never break what already works.
   them in the pass) + pass anamorphic streaks (uAnamorphic 0.85, cyan
   (0.10,0.50,1.0) smear of bright areas, LIGHT-gated — reads warm on the
   clipped fire core by physics, cyan at the halo edges), god rays as a
-  14-step per-sample-dithered march (stepped rings otherwise show in
-  smooth gradients), vignette 0.34, CA 0.0022, grain 0.032, sensor dust,
-  dithered breathing light leak 0.20, boot fade, metering dip on
+  14-step dithered march WITH LOCAL FALLOFF exp(-d·7) from the fire (without
+  it the march accumulated bright globe content into the distant dark
+  flanks — visible as concentric arc banding), vignette 0.34, CA 0.0022,
+  sensor dust, breathing light leak 0.20, boot fade, metering dip on
   setNight (expoAnim 0.80), zoom-blur pulse on shakeGlobe (zoomPulse;
-  test hook __mirror.setZoomPulse). The background canvas gradient is
-  per-row 8-bit dithered in paintBackground (posterization fix — keep
-  it). Keep the occlusion fade — a flare leaking through the snowman
-  reads as a bug. Don't crank CA/grain/dust (product-demo tasteful).
+  test hook __mirror.setZoomPulse). Film grain 0.032 is LUMINANCE-SCALED
+  (smoothstep(0.08, 0.45, lum): invisible on near-black backgrounds — the
+  dither pattern itself read as banding/mottle there — full in mids and
+  highlights). All dither/noise (grain, dust, leak, god-ray march) uses
+  Interleaved Gradient Noise `ign()`, NEVER a sin-hash (fract(sin(dot)·
+  43758)): at grain frequencies the sin-hash aliases into a visible lattice
+  moire on smooth gradients. A final ±0.5 LSB full-range IGN dither breaks
+  any residual 8-bit contour steps. The background is a procedural
+  float-precision gradient quad (bgQuad — clip-space ShaderMaterial with
+  tonemapping + colorspace chunks, "the HDR way" per User: the old 8-bit
+  canvas texture posterized into bands, and dithering it added noise the
+  User rejected). Keep the occlusion fade — a flare leaking through the
+  snowman reads as a bug. Don't crank CA/grain/dust (product-demo
+  tasteful).
+- **Aurora shader outputs LINEAR colors** (sRGB→linear conversion in-shader,
+  muted palette 0.06/0.32/0.18 + 0.22/0.12/0.40): it feeds the HDR composer
+  pipeline, so raw display constants get gamma-amplified by OutputPass into
+  bright banded curtains — that WAS the "concentric banding" the User
+  rejected (diagnosed via flank-strip profiling: aurora-on flanks 78-85/255
+  vs aurora-off 7-24). Any future custom ShaderMaterial in this scene must
+  output linear values (or carry the tonemapping+colorspace chunks) — the
+  same rule bgQuad follows.
 
 ## Verification harness (scripts/)
 
 - `verify_probe.py` — boot + state + music + shake check via CDP
-- `capture_gallery.py` — 9-shot feature gallery (screenshots/)
+- `capture_gallery.py` — 10-shot feature gallery (screenshots/; shot 09 is a
+  DOM clip close-up of the split LIGHT/MUSIC control bar)
 - `test_audio_gestures.py` — trusted-click audio-path test (4 phases)

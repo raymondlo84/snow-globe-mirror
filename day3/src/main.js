@@ -118,38 +118,46 @@ const ENV = {
   },
 };
 
-// gradient background — one canvas texture repainted on day/night switch
-// (creating a fresh texture per toggle would leak GPU memory)
-const bgCanvas = document.createElement('canvas');
-bgCanvas.width = 2; bgCanvas.height = 256;
-const bgCtx = bgCanvas.getContext('2d');
-const bgTexture = new THREE.CanvasTexture(bgCanvas);
-bgTexture.colorSpace = THREE.SRGBColorSpace;
+// gradient background — procedural float-precision gradient quad ("the HDR
+// way", User directive): the old 2x256 8-bit canvas texture posterized into
+// visible bands when stretched, and dithering it just added noise. The
+// shader computes the gradient analytically in float; the tonemapping +
+// colorspace chunks make it behave like any built-in material in both
+// pipeline paths (composer: OutputPass tone-maps it; direct/lite render:
+// ACES in-shader), and the film grain dithers the final 8-bit conversion
+// for free. Repainted via uniforms on day/night switch — no texture
+// reallocation, no GPU leak.
+const bgQuadMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTop: { value: new THREE.Color(ENV.day.bgTop) },
+    uBot: { value: new THREE.Color(ENV.day.bgBot) },
+  },
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = vec4(position.xy, 0.999999, 1.0);  // fullscreen clip-space quad
+    }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 uTop, uBot;
+    varying vec2 vUv;
+    void main() {
+      gl_FragColor = vec4(mix(uBot, uTop, vUv.y), 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  depthTest: false,
+  depthWrite: false,
+});
+const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgQuadMat);
+bgQuad.frustumCulled = false;
+bgQuad.renderOrder = -999;
+scene.add(bgQuad);
 function paintBackground(top, bot) {
-  const grad = bgCtx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#' + top.getHexString());
-  grad.addColorStop(1, '#' + bot.getHexString());
-  bgCtx.fillStyle = grad;
-  bgCtx.fillRect(0, 0, 2, 256);
-  // per-row 8-bit dither at the source: the stretched gradient posterizes
-  // into visible bands without this (same noise across both columns keeps
-  // it seam-free; rows land ~3px tall on screen)
-  const img = bgCtx.getImageData(0, 0, 2, 256);
-  const d = img.data;
-  for (let y = 0; y < 256; y++) {
-    const n = (Math.random() - 0.5) * 2.4;
-    for (let x = 0; x < 2; x++) {
-      const i = (y * 2 + x) * 4;
-      d[i]     = Math.max(0, Math.min(255, d[i] + n));
-      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
-      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
-    }
-  }
-  bgCtx.putImageData(img, 0, 0);
-  bgTexture.needsUpdate = true;
+  bgQuadMat.uniforms.uTop.value.copy(top);
+  bgQuadMat.uniforms.uBot.value.copy(bot);
 }
 paintBackground(ENV.day.bgTop, ENV.day.bgBot);
-scene.background = bgTexture;
 
 // ---------------------------------------------------------------------------
 // Lights
@@ -1571,9 +1579,14 @@ const auroraSkyMat = new THREE.ShaderMaterial({
         + ray(u + 4.7,  uTime * 0.70, 8.9) * 0.22;
       // vertical envelope: fade out at the horizon and the zenith
       float env = smoothstep(0.02, 0.30, h) * (1.0 - smoothstep(0.72, 0.98, h));
-      // green low -> violet high (classic aurora palette)
-      vec3 col = mix(vec3(0.10, 0.85, 0.45), vec3(0.45, 0.25, 0.85),
+      // green low -> violet high (classic aurora palette) — authored as
+      // display values, converted to linear HERE: this shader feeds the HDR
+      // composer pipeline (OutputPass applies ACES+sRGB at the end). Raw
+      // display constants would be gamma-amplified into bright banded
+      // curtains — the "concentric banding" the User rejected.
+      vec3 col = mix(vec3(0.06, 0.32, 0.18), vec3(0.22, 0.12, 0.40),
                      smoothstep(0.15, 0.85, h));
+      col = mix(col / 12.92, pow((col + 0.055) / 1.055, vec3(2.4)), step(0.04045, col));
       float a = curtains * env * uNight * 0.5;
       // non-premultiplied output: AdditiveBlending is blendFunc(SRC_ALPHA,
       // ONE), so alpha must be applied exactly once — vec4(col, a), not
@@ -1857,8 +1870,12 @@ const LensShader = {
     uniform vec2 uFireNDC;
     uniform float uExposure, uFade, uZoomBlur, uLeak, uDust, uSpikes, uAnamorphic;
     varying vec2 vUv;
-    float hash21(vec2 p) {
-      return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+    // Interleaved Gradient Noise — artifact-free dither. The old sin-hash
+    // (fract(sin(dot)·43758)) aliased into visible lattice moire on smooth
+    // gradients at grain frequencies (User: the banding "makes the images
+    // look wrong"). IGN is the standard banding-breaker with no lattice.
+    float ign(vec2 p) {
+      return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
     }
     void main() {
       vec2 uv = vUv;
@@ -1884,10 +1901,16 @@ const LensShader = {
           // per-sample dither: breaks the stepped concentric rings the
           // march would otherwise leave in smooth gradients
           acc += max(texture2D(tDiffuse, p).rgb - 0.35, vec3(0.0)) * w
-               * (0.85 + 0.3 * hash21(p * 57.0));
+               * (0.85 + 0.3 * ign(p * 57.0));
           w *= 0.82;
         }
-        col += acc * 0.13 * uGodRays;
+        // LOCAL FALLOFF: god rays are a glow around the light source. Without
+        // it the march accumulated bright globe content (snow, fire, figures)
+        // into the distant dark flanks too — visible as concentric arc
+        // banding with hard march-step edges + brightened pools (the User
+        // rejected it). Rays stay near the fire; the flanks stay dark.
+        float falloff = exp(-length(fireUV - suv) * 7.0);
+        col += acc * 0.18 * uGodRays * falloff;
       }
       // 2b) star-filter diffraction spikes at the fire — rendered in the
       // lens pass (post-bloom) so the scene's own glow can't swallow them
@@ -1937,14 +1960,23 @@ const LensShader = {
       float leak = smoothstep(0.85, 0.0, length((uv - vec2(0.0, 0.04)) * vec2(1.7, 1.0)))
                  * (0.6 + 0.4 * sin(uTime * 0.23));
       col += vec3(1.0, 0.45, 0.18) * leak * uLeak;
-      col += (hash21(uv * 331.0 + uTime * 13.7) - 0.5) * 0.006;  // dither: kills banding
+      col += (ign(gl_FragCoord.xy + vec2(uTime * 13.7)) - 0.5) * 0.006;  // dither: kills banding
       // 8) sensor dust — sparse dark specks, static like real sensor dirt
-      float dust = step(0.99965, hash21(floor(uv * 460.0)));
+      float dust = step(0.99965, ign(floor(gl_FragCoord.xy / 3.4)));
       col *= 1.0 - dust * uDust * 2.0;
       // 9) exposure adaptation + boot fade
       col *= uExposure * uFade;
-      // 10) animated film grain
-      col += (hash21(uv * 913.0 + vec2(uTime * 57.3, uTime * 41.7)) - 0.5) * uGrain;
+      // 10) animated film grain — LUMINANCE-SCALED: invisible on near-black
+      // backgrounds (the dither pattern itself read as banding/mottle there —
+      // User: "makes the images look wrong"), full in mids/highlights where
+      // film grain actually lives. lum is reused from the grade step above.
+      col += (ign(gl_FragCoord.xy + vec2(uTime * 57.3, uTime * 41.7)) - 0.5)
+           * uGrain * smoothstep(0.08, 0.45, lum);
+      // 10b) full-range quantization dither — ±0.5 LSB (±0.002 sRGB): invisible
+      // as texture, but it breaks the 8-bit contour steps of the gentle
+      // background gradient (the concentric banding the User rejected). The
+      // temporal shift keeps it from settling into a static pattern.
+      col += (ign(gl_FragCoord.xy + vec2(uTime * 31.7, uTime * 17.3)) - 0.5) * 0.004;
       gl_FragColor = vec4(col, 1.0);
     }`,
 };
@@ -2496,7 +2528,7 @@ window.__mirror = {
   songs: SONGS,
   dome, baseGroup, interior, deco,
   auroraSky, auroraSkyUniforms,
-  lensPass, garlandStreaks,
+  lensPass, bloomPass, garlandStreaks,
   setZoomPulse: (v) => { zoomPulse = v; },
 };
 document.getElementById('boot').classList.add('done');

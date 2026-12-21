@@ -81,9 +81,18 @@ async def main():
 
     # 08 campfire close-up (light on)
     await cam(c, 1.4, 4.2, 4.4, 0.1, 3.7, 0.8)
-    await c.drain(1.2)
+    await c.drain(2.5)
     await c.screenshot(f'{SHOTS}/08-campfire-closeup.png')
     print('08 fire')
+    # 09: DOM close-up of the split LIGHT/MUSIC control bar (clip capture)
+    import base64
+    r09 = await c.send("Page.captureScreenshot", {
+        "format": "png",
+        "clip": {"x": 0, "y": 370, "width": 780, "height": 123, "scale": 2},
+    })
+    with open(f'{SHOTS}/09-toggles-closeup.png', 'wb') as f:
+        f.write(base64.b64decode(r09["data"]))
+    print('09 toggles')
 
     # 10 teddy hero close-up (GLB model with the product's red bow tie)
     await cam(c, 1.6, 2.6, 5.6, 0.33, 1.9, 3.02)

@@ -86,10 +86,16 @@ Never break what already works.
   (their GLB candidates failed the vision gates: floating silhouette at
   distance / single-bell read). Never re-swap any object to a model without
   passing the same two-distance vision gate.
-- **Garland fairy lights stay bright and bloomed** (User: the tree's LEDs
-  should shine): sprite color is set above 1.0 in linear space so peaks cross
-  the bloom threshold, beads carry a warm emissive that breathes; the LIGHT
-  toggle dims them to embers (0.22) when off — never revert to flat dim dots.
+- **Garland fairy lights stay bright, bloomed AND colorful** (User: the
+  tree's LEDs should shine; colorful ones that light up the gifts): garland
+  sprites use a weighted gold/red/green/blue/pink/cyan palette above 1.0 in
+  linear space (peaks cross the bloom threshold); beads carry a warm emissive
+  that breathes. The gift box keeps its SUB-BLOOM colored-dot cluster (4
+  widely spread dots, opacity-capped 0.75 — no additive blowout) + warm
+  PointLight accent (1.2 cd at night, positioned ~0.7 out to avoid a
+  hotspot). LIGHT toggle dims garland to embers (0.22), cluster to 0.10,
+  accent off. Never revert to flat dim dots or monochrome; never re-crowd
+  the cluster (additive sprites stack into white blowouts).
 
 ## Verification harness (scripts/)
 

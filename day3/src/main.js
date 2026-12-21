@@ -593,9 +593,31 @@ const twinks = [];
   // Hotter than 1.0 in linear working space: peaks cross the bloom
   // threshold (1.0) so every fairy light grows a real glow halo.
   twMat.color.setRGB(1.9, 1.45, 0.8);
+  // Colorful festive palette — each entry boosted so colored lights ALSO
+  // cross the bloom threshold (luminance > 1.0). Weighted: more gold, then
+  // the classic multicolor mix.
+  const TWINK_COLORS = [
+    [1.90, 1.45, 0.80],  // gold   w 0.30
+    [2.50, 0.75, 0.65],  // red    w 0.18
+    [0.75, 2.50, 0.85],  // green  w 0.18
+    [0.70, 1.10, 2.50],  // blue   w 0.16
+    [2.50, 0.80, 1.70],  // pink   w 0.10
+    [0.70, 2.30, 2.50],  // cyan   w 0.08
+  ];
+  const TWINK_W = [0.30, 0.18, 0.18, 0.16, 0.10, 0.08];
+  function pickTwinkColor() {
+    let r = Math.random(), acc = 0;
+    for (let i = 0; i < TWINK_W.length; i++) {
+      acc += TWINK_W[i];
+      if (r <= acc) return TWINK_COLORS[i];
+    }
+    return TWINK_COLORS[0];
+  }
   for (const pts of swagDefs) {
     for (let i = 2; i < pts.length - 1; i += 3) {
       const s = new THREE.Sprite(twMat.clone());
+      const c = pickTwinkColor();
+      s.material.color.setRGB(c[0], c[1], c[2]);
       const base = 0.19 + Math.random() * 0.09;   // bigger lights, bigger halos
       s.scale.set(base, base, 1);
       s.position.copy(pts[i]);
@@ -605,7 +627,42 @@ const twinks = [];
       twinks.push({ sprite: s, base, phase: Math.random() * Math.PI * 2, speed: 1.2 + Math.random() * 2.2 });
     }
   }
+  // colorful light cluster hugging the foliage around the gift box.
+  // Sub-bloom palette: bright colored dots that read against the foliage
+  // WITHOUT stacking halos into a blowout over the gift (vision-gated).
+  {
+    const gx = -2.05, gy = 0.34, gz = 2.28;   // gift anchor (matches gift group)
+    const outA = Math.atan2(gz, gx);          // outward from the tree axis
+    const CC = [
+      [1.05, 0.80, 0.44], [1.30, 0.42, 0.38], [0.40, 1.15, 0.44],
+      [0.40, 0.62, 1.30], [1.30, 0.44, 0.85], [0.40, 1.05, 1.15],
+    ];
+    const CW = [0.30, 0.18, 0.18, 0.16, 0.10, 0.08];
+    for (let i = 0; i < 4; i++) {
+      const s = new THREE.Sprite(twMat.clone());
+      let r = Math.random(), acc = 0, ci = 0;
+      for (let k = 0; k < CW.length; k++) { acc += CW[k]; if (r <= acc) { ci = k; break; } }
+      const c = CC[ci];
+      s.material.color.setRGB(c[0], c[1], c[2]);
+      const base = 0.12 + Math.random() * 0.05;
+      s.scale.set(base, base, 1);
+      const a = outA + (i / 3 - 0.5) * 2.2;   // wide arc: no additive overlap
+      const rr = 0.45 + Math.random() * 0.17;
+      s.position.set(gx + Math.cos(a) * rr,
+                     gy + 0.05 + Math.random() * 0.38,
+                     gz + Math.sin(a) * rr);
+      s.renderOrder = 7;
+      deco.add(s);
+      twinks.push({ sprite: s, base, cluster: true,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 1.4 + Math.random() * 2.0 });
+    }
+  }
 }
+// warm accent light so the gift box itself is lit (follows the LIGHT toggle)
+const giftLight = new THREE.PointLight(0xffc46a, 0, 2.6, 2.0);
+giftLight.position.set(-2.05, 1.30, 2.85);   // farther out: soft pool, no hotspot
+scene.add(giftLight);
 
 // sparse golden dust motes drifting around the globe — ambient magic
 const dustMotes = [];
@@ -1530,7 +1587,9 @@ function updateFireFx(dt, time) {
   const litF = State.lightOn ? 1.0 : 0.22;
   for (const t of twinks) {
     const p = 0.6 + 0.4 * (0.5 + 0.5 * Math.sin(time * t.speed + t.phase));
-    t.sprite.material.opacity = Math.min(1, p * (State.night ? 1.0 : 0.75) * litF);
+    // the bigger gift-cluster orbs dim further when off (true embers)
+    const lf = t.cluster ? (State.lightOn ? 0.75 : 0.10) : litF;
+    t.sprite.material.opacity = Math.min(1, p * (State.night ? 1.0 : 0.75) * lf);
     const s = t.base * (0.8 + 0.4 * p);
     t.sprite.scale.set(s, s, 1);
   }
@@ -1538,6 +1597,10 @@ function updateFireFx(dt, time) {
   beadMat.emissiveIntensity = State.lightOn
     ? 0.85 + 0.18 * Math.sin(time * 1.3)
     : 0.12;
+  // gift accent light: warm pool on the presents, dimmer by day, off when dark
+  giftLight.intensity = State.lightOn
+    ? (State.night ? 1.2 + 0.25 * Math.sin(time * 2.1) : 0.5)
+    : 0;
   // golden dust motes drift slowly around the globe
   for (const d of dustMotes) {
     d.a += d.spin * dt;

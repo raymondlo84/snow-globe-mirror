@@ -29,8 +29,10 @@ and education.
   jacket w/ Santa hat (right), snow-dusted firs, and a small **campfire at the
   snowman's feet** (the LED source).
 - **Base**: tiered fir-tree silhouette with scalloped branch skirts, gold bead
-  garland swags strung with twinkling fairy lights (bloom glow at night,
-  embers when LIGHT is off), gold jingle bells + red ribbon, teddy bear w/ red bow tie
+  garland swags strung with COLORFUL twinkling fairy lights (gold, red,
+  green, blue, pink, cyan — bloom glow at night, embers when LIGHT is off)
+  plus a warm accent light + colored-dot cluster on the gift box, gold
+  jingle bells + red ribbon, teddy bear w/ red bow tie
   (proper 3D model — gentle idle breathing + sway), red gift box w/ gold bow
   (proper 3D model), white ornament w/ red stitching, silver star, candy cane,
   and colored baubles.

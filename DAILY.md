@@ -125,10 +125,14 @@ Never break what already works.
   (glow + anamorphic streak + 3 ghosts, depth-tested, occlusion-faded via
   ray-vs-figure spheres, `?flare=0` opts out) + LensPass after OutputPass:
   barrel distortion 0.018, split-tone grade 0.55, halation 0.45, DIFFUSION
-  FILTER 0.55 (User: "add diffusion filter effects so it glows better" —
-  Pro-Mist/Glimmerglass style: 20 golden-angle taps, radius 0.010–0.068,
-  threshold 0.52, decay 0.90, warm (1.0,0.90,0.76); HIGHLIGHT-ONLY so
-  shadows stay clean — no veiling milk, which the User rejects), god rays
+  FILTER 0.55 — FULL FRAME (User: "add diffusion filter effects so it glows
+  better", then "yea, the soft filter, but u need apply it across the entire
+  frame" — Pro-Mist/Glimmerglass style, TWO layers: (a) highlight glow — 20
+  golden-angle taps, radius 0.010–0.068, threshold 0.52, decay 0.90, warm
+  (1.0,0.90,0.76); (b) whole-frame softness — the SAME gather unthresholded,
+  mixed over everything at uDiffusion×0.40 (~22%), zero extra texture
+  fetches. The mix keeps blacks deep — no veiling milk, which the User
+  rejects), god rays
   (uFireNDC tracks the flame, fades with occlusion), PASS-BASED star
   spikes (uSpikes — scene sprites get swallowed by the fire's bloom; keep
   them in the pass) + pass anamorphic streaks (uAnamorphic 0.55 light-on, cyan

@@ -1945,23 +1945,28 @@ const LensShader = {
         }
         col += (hal / 6.0) * vec3(1.0, 0.28, 0.12) * uHalation * 2.2;
       }
-      // 3b) DIFFUSION FILTER — Pro-Mist / Glimmerglass style (User: "add
-      // diffusion filter effects so it glows better"): a wide, soft, warm
-      // halo around highlights — the dreamy cinematic glow real diffusion
-      // filters put in front of the lens. Golden-angle taps (even coverage,
-      // no lattice moire), wide sqrt-spread radius, highlight-only threshold
-      // so shadows stay clean — no veiling milk (User rejects milky).
+      // 3b) DIFFUSION FILTER — FULL FRAME (User: "yea, the soft filter, but u
+      // need apply it across the entire frame"): TWO layers, like a real
+      // diffusion filter in front of the lens —
+      //   (a) highlight glow: wide warm halos around bright areas
+      //   (b) whole-frame softness: the SAME gather, unthresholded, mixed
+      //       gently over the entire image so everything reads soft/dreamy
+      // Golden-angle taps (even coverage, no lattice moire); layer (b) costs
+      // zero extra texture fetches — it reuses the same samples.
       if (uDiffusion > 0.001) {
-        vec3 dif = vec3(0.0);
+        vec3 difHi = vec3(0.0);
+        vec3 difAll = vec3(0.0);
         float dw = 1.0;
         for (int i = 0; i < 20; i++) {
           float a = float(i) * 2.39996323;                    // golden angle
           float r = 0.010 + 0.058 * sqrt(float(i) / 20.0);    // dense near, sparse far
           vec3 s = texture2D(tDiffuse, suv + vec2(cos(a), sin(a)) * r).rgb;
-          dif += max(s - 0.52, vec3(0.0)) * dw;
+          difHi += max(s - 0.52, vec3(0.0)) * dw;
+          difAll += s * dw;
           dw *= 0.90;
         }
-        col += (dif / 6.5) * vec3(1.0, 0.90, 0.76) * uDiffusion;
+        col += (difHi / 6.5) * vec3(1.0, 0.90, 0.76) * uDiffusion;  // (a) glow
+        col = mix(col, difAll / 7.5, uDiffusion * 0.40);            // (b) whole frame
       }
       // 4) zoom blur — radial pull during shake bursts
       if (uZoomBlur > 0.001) {

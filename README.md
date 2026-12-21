@@ -46,8 +46,8 @@ and education.
   sweep every bright area — rendered in the lens pass, post-bloom, so the
   scene's own glow can't swallow them; and the lens pass adds barrel
   distortion, god rays from the fire, film halation, a **Pro-Mist diffusion
-  filter** (soft warm halos around every highlight — the dreamy cinematic
-  glow), a cinematic
+  filter** (soft warm halos around highlights PLUS a gentle whole-frame
+  softness — dreamy cinematic glow), a cinematic
   split-tone grade, vignette, edge chromatic aberration, luminance-scaled
   animated grain, sensor dust, a dithered breathing light leak, auto-exposure
   adaptation on the day/night toggle, a boot fade-in, and a zoom-blur pulse

@@ -384,6 +384,15 @@ const domeMat = new THREE.ShaderMaterial({
     uniform vec3 uFirePos;
     varying vec3 vWorldPos;
     varying vec3 vNormalW;
+    // LINEAR-SPACE OUTPUT (the RULE — same bug class as the aurora, e6bada8):
+    // this material feeds the HDR composer, so every display-space constant
+    // must be converted to linear HERE; OutputPass applies ACES+sRGB at the
+    // end. Raw display constants get gamma-amplified by that encode, which
+    // steepened the fresnel rim gradient into visible concentric
+    // posterization bands around the dome (User: "banding around the dome").
+    vec3 sRGBToLinear(vec3 c) {
+      return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+    }
     void main() {
       vec3 N = normalize(vNormalW);
       vec3 V = normalize(uCamPos - vWorldPos);
@@ -402,12 +411,12 @@ const domeMat = new THREE.ShaderMaterial({
       // near-invisible body (tint weight 0.15), THIN cool rim (pow 3.6, not
       // white), sharp dimmer highlights — not a milky opaque band
       vec3 col = uTint * 0.15
-               + fres * mix(vec3(0.55, 0.68, 0.85), irid, 0.35) * 0.60
-               + (spec1 * 0.38 + spec2) * vec3(1.0, 0.98, 0.92);
+               + fres * sRGBToLinear(mix(vec3(0.55, 0.68, 0.85), irid, 0.35)) * 0.60
+               + (spec1 * 0.38 + spec2) * sRGBToLinear(vec3(1.0, 0.98, 0.92));
       // warm fire glow kissing the glass from below when the LED is on
       float fireD = distance(vWorldPos, uFirePos);
       float fireGlow = uFire * exp(-fireD * 0.55) * (1.0 - smoothstep(3.2, 6.0, vWorldPos.y));
-      col += fireGlow * vec3(1.0, 0.62, 0.25) * 0.5;
+      col += fireGlow * sRGBToLinear(vec3(1.0, 0.62, 0.25)) * 0.5;
       float alpha = clamp(uOpacity + fres * 0.42 + (spec1 * 0.6 + spec2) * 0.7 + fireGlow * 0.12, 0.0, 0.80);
       gl_FragColor = vec4(col, alpha);
     }`,

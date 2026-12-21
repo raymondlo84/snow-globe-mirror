@@ -52,7 +52,7 @@ and education.
   adaptation on the day/night toggle, a boot fade-in, and a zoom-blur pulse
   when you shake the globe — `?flare=0` opts the fire FX out. Gradients render
   banding-free: HDR float background quad, Interleaved Gradient Noise dither,
-  linear-space aurora.
+  linear-space aurora and dome glass.
 - **Music**: music-box synth playing the product's exact 8-song cycle:
   1. Jingle Bells  2. We Wish You A Merry Christmas  3. Silent Night
   4. Deck The Halls  5. Joy To The World  6. The First Noel

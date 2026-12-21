@@ -207,6 +207,18 @@ Never break what already works.
   vs aurora-off 7-24). Any future custom ShaderMaterial in this scene must
   output linear values (or carry the tonemapping+colorspace chunks) — the
   same rule bgQuad follows.
+- **Dome glass shader ALSO outputs LINEAR** (fixed Dec 21 — the dome was
+  MISSED in the e6bada8 aurora sweep): its rim/spec/fire-glow constants
+  (0.55/0.68/0.85 + irid, 1.0/0.98/0.92, 1.0/0.62/0.25) were raw
+  display-space values feeding the composer → OutputPass gamma-amplified
+  them → the fresnel rim gradient posterized into CONCENTRIC BANDS hugging
+  the dome (User: "banding around the dome"). Diagnosed by A/B elimination
+  (arcs persisted bloom-off, vanished dome-off → the dome shader's own
+  output) + 14× contrast stretch (discrete parallel bands → smooth after
+  fix). Fix: in-shader `sRGBToLinear()` on all four constant sites. The rim
+  is now correctly DIMMER (physically right) — do NOT re-gamma-amplify it
+  to "brighten" it; that reintroduces the banding. Dome still reads as
+  glass (vision-gated: thin cool rim, transparent body, not milky).
 
 ## Verification harness (scripts/)
 

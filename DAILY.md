@@ -156,8 +156,12 @@ Never break what already works.
   angle — vision-gate (default + top-down) before touching these values.
 - **Camera lens FX are locked** (User: "add a few camera lens trick..."
   then "find 10 more camera and lens effects"): flare at the fire's heart
-  (glow + anamorphic streak + 3 ghosts, depth-tested, occlusion-faded via
-  ray-vs-figure spheres, `?flare=0` opts out) + LensPass after OutputPass:
+  is **MINIMAL per User** ("redunce lens flare to just minimal": glow
+  0.07/0.09 SDR/HDR, streak 0.06/0.08, ghosts op 0.17/0.15/0.11, spikes
+  0.06/0.07, anamorphic 0.22 light-on — whisper-level optical character;
+  god rays, halation, diffusion UNTOUCHED — separate asks) — depth-tested,
+  occlusion-faded via ray-vs-figure spheres, `?flare=0` opts out.
+  LensPass after OutputPass adds:
   barrel distortion 0.018, split-tone grade 0.55, halation 0.45, DIFFUSION
   FILTER 0.55 — FULL FRAME (User: "add diffusion filter effects so it glows
   better", then "yea, the soft filter, but u need apply it across the entire
@@ -169,7 +173,8 @@ Never break what already works.
   rejects), god rays
   (uFireNDC tracks the flame, fades with occlusion), PASS-BASED star
   spikes (uSpikes — scene sprites get swallowed by the fire's bloom; keep
-  them in the pass) + pass anamorphic streaks (uAnamorphic 0.55 light-on, cyan
+  them in the pass) + pass anamorphic streaks (uAnamorphic 0.22 light-on —
+  minimal per User, cyan
   (0.10,0.50,1.0) smear of bright areas, LIGHT-gated — reads warm on the
   clipped fire core by physics, cyan at the halo edges), god rays as a
   14-step dithered march WITH LOCAL FALLOFF exp(-d·7) from the fire (without

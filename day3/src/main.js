@@ -1371,9 +1371,9 @@ if (!FLARE_OFF) {
   flareStreak = mk(streakTex, 0xd6e4ff, 2.4, 0.42);
   // ghosts: mirrored across screen center, at fractions of the camera->fire ray
   for (const gd of [
-    { f: 0.55, t: 0.30, map: ringTex, color: 0x9fc0ff, size: 0.42, op: 0.55 },
-    { f: 1.15, t: 0.45, map: hexTex, color: 0xffd9a0, size: 0.32, op: 0.48 },
-    { f: 1.75, t: 0.60, map: glowTex, color: 0xbfe0ff, size: 0.65, op: 0.36 },
+    { f: 0.55, t: 0.30, map: ringTex, color: 0x9fc0ff, size: 0.42, op: 0.17 },
+    { f: 1.15, t: 0.45, map: hexTex, color: 0xffd9a0, size: 0.32, op: 0.15 },
+    { f: 1.75, t: 0.60, map: glowTex, color: 0xbfe0ff, size: 0.65, op: 0.11 },
   ]) {
     const s = mk(gd.map, gd.color, gd.size, gd.size);
     flareGhosts.push({ sprite: s, f: gd.f, t: gd.t, op: gd.op });
@@ -2519,13 +2519,17 @@ function animate() {
       }
     }
     const vis = behind ? 0 : flareFade;
-    flareGlow.material.opacity = fireVal(0.26, 0.32) * flicker * vis;
-    flareStreak.material.opacity = fireVal(0.24, 0.28) * flicker * vis;
+    // FLARE AT MINIMAL per User ("redunce lens flare to just minimal"):
+    // glow/streak/ghosts/spikes/anamorphic all cut to ~25-30% — a whisper
+    // of optical character, not a showpiece. God rays stay (light shafts,
+    // not flare); halation/diffusion stay (film + diffusion, separate asks).
+    flareGlow.material.opacity = fireVal(0.07, 0.09) * flicker * vis;
+    flareStreak.material.opacity = fireVal(0.06, 0.08) * flicker * vis;
     for (const g of flareGhosts) g.sprite.material.opacity = g.op * flicker * vis;
     // god rays ride the same visibility (occlusion fade + LIGHT toggle)
     if (lensPass) {
       lensPass.uniforms.uGodRays.value = behind ? 0 : flareFade * (State.lightOn ? fireVal(0.45, 0.55) : 0);
-      lensPass.uniforms.uSpikes.value = behind ? 0 : flareFade * (State.lightOn ? fireVal(0.20, 0.24) : 0);
+      lensPass.uniforms.uSpikes.value = behind ? 0 : flareFade * (State.lightOn ? fireVal(0.06, 0.07) : 0);
       lensPass.uniforms.uFireNDC.value.set(_ndcV.x, _ndcV.y);
     }
   }
@@ -2539,7 +2543,7 @@ function animate() {
     u.uFade.value = fadeAnim;
     u.uExposure.value = expoAnim;
     u.uZoomBlur.value = zoomPulse * 0.032;
-    u.uAnamorphic.value = State.lightOn ? 0.85 : 0.0;
+    u.uAnamorphic.value = State.lightOn ? 0.22 : 0.0;   // minimal per User
   }
   // anamorphic garland streaks breathe with the light
   for (const gs of garlandStreaks) {

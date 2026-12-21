@@ -19,6 +19,12 @@ EAN 6926783220432) — the 7.75" H lighted musical snowman water globe.
 This demo answers a single question: **can a browser turn a product photo
 into a living, interactive 3D object?**
 
+![One product photo → a living, interactive 3D replica](recipe/photo-to-replica.png)
+
+*The Home Depot listing photo (left) and the real-time three.js replica
+(right), rendered at comparable scale. See [`recipe/`](recipe/) for the
+skills, lessons, and build guide behind it.*
+
 It started with one Home Depot listing — a photo of a $55.98 resin snow
 globe — and every element was reverse-engineered from the official photos
 and specs: the snowman's proportions, the children's poses, the campfire

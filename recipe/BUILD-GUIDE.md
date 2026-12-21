@@ -201,6 +201,10 @@ automation inherits stable tooling.
   distance. A model failing either stays hand-built, and the rejection is
   documented so it's never retried.
 
+The finished comparison is this recipe's hero image —
+[`photo-to-replica.png`](photo-to-replica.png): the listing photo (left) next
+to the shipped replica (right) at comparable scale.
+
 **Verify:** the composite verdict is "convincing match"; the gallery sheet is
 re-captured in the same commit (L36).
 

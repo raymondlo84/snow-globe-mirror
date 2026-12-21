@@ -5,6 +5,14 @@ real-time three.js replica of a retail product (the Glitzhome 7.75″ H lighted
 musical snowman water globe, Model #2040300004) built from a single product
 photo + listing, then improved over dozens of verified, day-versioned rounds.
 
+## The result, in one image
+
+![One product photo → a living, interactive 3D replica](photo-to-replica.png)
+
+*The whole project in a single frame: the Home Depot listing photo (left) and
+the real-time three.js replica (right), rendered at a comparable scale. Every
+file in this folder is the path from the left panel to the right panel.*
+
 **Who this is for:** an engineer (or an AI agent) who wants to build the same
 class of thing — a browser, real-time 3D replica of a physical product, with
 lighting, lens effects, music, headless verification, and a daily

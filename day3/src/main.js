@@ -525,7 +525,12 @@ scene.add(deco);
 
 // --- gold bead garland swags (instanced) ---
 const beadGeo = new THREE.SphereGeometry(0.055, 10, 8);
-const beadMat = MAT.gold();
+// Dedicated glowing bead material: warm emissive so the garland reads as a
+// lit string; the thin string below keeps the plain gold (wire, not light).
+const beadMat = new THREE.MeshStandardMaterial({
+  color: 0xdcb545, roughness: 0.3, metalness: 0.55,
+  emissive: 0xff9d3c, emissiveIntensity: 0.85,
+});
 const beadTransforms = [];
 const swagDefs = [];
 // outer radius of the tier cones at height y (tiers overlap; take outermost)
@@ -575,20 +580,23 @@ deco.add(beads);
 // thin gold string through each swag so beads read as a garland, not floaters
 for (const pts of swagDefs) {
   const curve = new THREE.CatmullRomCurve3(pts);
-  deco.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.013, 6), beadMat));
+  deco.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.013, 6), MAT.gold()));
 }
 
 // twinkling fairy lights along the garland (the product's "twinkling lights")
 const twinks = [];
 {
   const twMat = new THREE.SpriteMaterial({
-    map: glitterTex, color: 0xffd76a, transparent: true, opacity: 0.6,
+    map: glitterTex, transparent: true, opacity: 0.6,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
+  // Hotter than 1.0 in linear working space: peaks cross the bloom
+  // threshold (1.0) so every fairy light grows a real glow halo.
+  twMat.color.setRGB(1.9, 1.45, 0.8);
   for (const pts of swagDefs) {
     for (let i = 2; i < pts.length - 1; i += 3) {
       const s = new THREE.Sprite(twMat.clone());
-      const base = 0.14 + Math.random() * 0.07;
+      const base = 0.19 + Math.random() * 0.09;   // bigger lights, bigger halos
       s.scale.set(base, base, 1);
       s.position.copy(pts[i]);
       s.position.y -= 0.03;
@@ -1518,13 +1526,18 @@ function updateFireFx(dt, time) {
     }
     emberGeo.attributes.position.needsUpdate = true;
   }
-  // garland fairy lights twinkle (brighter at night)
+  // garland fairy lights twinkle — brighter at night, embers when LIGHT is off
+  const litF = State.lightOn ? 1.0 : 0.22;
   for (const t of twinks) {
-    const p = 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(time * t.speed + t.phase));
-    t.sprite.material.opacity = p * (State.night ? 1.0 : 0.75);
+    const p = 0.6 + 0.4 * (0.5 + 0.5 * Math.sin(time * t.speed + t.phase));
+    t.sprite.material.opacity = Math.min(1, p * (State.night ? 1.0 : 0.75) * litF);
     const s = t.base * (0.8 + 0.4 * p);
     t.sprite.scale.set(s, s, 1);
   }
+  // bead glow breathes with the LIGHT toggle
+  beadMat.emissiveIntensity = State.lightOn
+    ? 0.85 + 0.18 * Math.sin(time * 1.3)
+    : 0.12;
   // golden dust motes drift slowly around the globe
   for (const d of dustMotes) {
     d.a += d.spin * dt;

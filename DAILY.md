@@ -86,6 +86,10 @@ Never break what already works.
   (their GLB candidates failed the vision gates: floating silhouette at
   distance / single-bell read). Never re-swap any object to a model without
   passing the same two-distance vision gate.
+- **Garland fairy lights stay bright and bloomed** (User: the tree's LEDs
+  should shine): sprite color is set above 1.0 in linear space so peaks cross
+  the bloom threshold, beads carry a warm emissive that breathes; the LIGHT
+  toggle dims them to embers (0.22) when off — never revert to flat dim dots.
 
 ## Verification harness (scripts/)
 

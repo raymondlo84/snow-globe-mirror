@@ -51,6 +51,12 @@ Never break what already works.
      run `git config --global --unset-all credential.https://github.com.helper`
      and push again. The `~/.git-credentials` store helper is the working
      auth on this machine; gh CLI auth is BROKEN — never run `gh auth setup-git`.
+   - **Public site** (after the master push, ONLY if every check passed):
+     run `./scripts/publish-pages.sh` — it rebuilds the `gh-pages` branch
+     from day3 and force-pushes it, syncing the public site at
+     https://raymondlo84.github.io/snow-globe-mirror/ . (three.js is published
+     under `vendor/` because GitHub Pages 404s every `node_modules/` path;
+     the script rewrites the importmap accordingly. Local dev is untouched.)
 6. **Final response**: report the improvement, the verification results, and
    the commit hash. If any check failed and you cannot fix it, DO NOT push —
    report the blocker instead.

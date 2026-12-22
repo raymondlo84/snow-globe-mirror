@@ -42,7 +42,8 @@ and education.
   snowman's feet** (the LED source).
 - **Base**: tiered fir-tree silhouette with scalloped branch skirts, gold bead
   garland swags strung with COLORFUL twinkling fairy lights (gold, red,
-  green, blue, pink, cyan — bloom glow at night, embers when LIGHT is off)
+  green, blue, pink, cyan — bloom glow at night, embers when LIGHT is off,
+  and they swell gently in time with the music box while it plays)
   plus warm accent lights + sub-bloom colored-dot clusters around the gift
   box and the teddy bear (no decoration reads flat), gold jingle bells +
   red ribbon, teddy bear w/ red bow tie
@@ -64,7 +65,12 @@ and education.
   when you shake the globe — `?flare=0` opts the fire FX out. Gradients render
   banding-free: HDR float background quad, Interleaved Gradient Noise dither,
   linear-space aurora and dome glass.
-- **Music**: music-box synth playing the product's exact 8-song cycle:
+- **Music**: music-box synth playing the product's exact 8-song cycle — and
+  the garland fairy lights dance with it: every note onset swells the
+  twinkles (scale + bead glow) and they decay between notes, so the tree
+  visibly plays the melody. The pulse is gated on the audio context actually
+  running (no sound, no dance) and never touches the tuned light palette.
+  The cycle:
   1. Jingle Bells  2. We Wish You A Merry Christmas  3. Silent Night
   4. Deck The Halls  5. Joy To The World  6. The First Noel
   7. Hark! The Herald Angels Sing  8. Oh Christmas Tree
@@ -181,7 +187,7 @@ faithful replica look) are encoded as non-regressable constraints.
 
 `window.__mirror` (scene, state, shake(), setSwitch() legacy shim,
 setLightToggle(), setMusicToggle(), setNight(), songs, auroraSky,
-auroraSkyUniforms, bearLoaded, glbStatus).
+auroraSkyUniforms, bearLoaded, glbStatus, musicPulse).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`
 `?night=0` (day mode; night is the default) `?aa=off`
 Full quality (bloom, shadows, full particle counts) is the **default on every

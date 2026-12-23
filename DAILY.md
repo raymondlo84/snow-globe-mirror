@@ -244,5 +244,7 @@ Make the demo better — ONE focused, verified improvement per run, with
 - `test_music_pulse.py` — trusted-click music-reactive garland pulse test
   (3 phases: off → pulse 0; on → pulse oscillates with the notes; off again
   → pulse decays to 0)
+- `test_visibility_pause.py` — render-loop pause test (3 phases: live loop
+  climbs; simulated hidden → frameCount frozen; visible → climbs again)
 - `make_gallery_sheet.py` — labeled contact sheet of the gallery for
   one-pass vision triage

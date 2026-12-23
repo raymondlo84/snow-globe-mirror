@@ -57,9 +57,13 @@ Never break what already works.
      https://raymondlo84.github.io/snow-globe-mirror/ . (three.js is published
      under `vendor/` because GitHub Pages 404s every `node_modules/` path;
      the script rewrites the importmap accordingly. Local dev is untouched.)
-6. **Final response**: report the improvement, the verification results, and
-   the commit hash. If any check failed and you cannot fix it, DO NOT push —
-   report the blocker instead.
+6. **Final response = a summary for the User.** The User asked for a summary
+   with every update ("give me a summary here each time u update", Dec 22
+   2026). End EVERY run with a short, skimmable summary: **what changed**
+   (1–2 lines, plain language, no jargon), **why it's better**, **verification**
+   (all gates green, or which), and the **commit hash** + that it's live at the
+   tailscale link (http://100.116.122.71:8473/). If any check failed and you
+   cannot fix it, DO NOT push — report the blocker as the summary instead.
 
    **Same-commit discipline (user's standing rule):** any change that alters
    appearance or documented behavior must update the gallery screenshots

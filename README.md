@@ -163,8 +163,9 @@ No build step.
 
 ## Daily improvement loop
 
-This repo improves itself: a Hermes cron job fires **every day at 6:00 AM**
-and follows [`DAILY.md`](DAILY.md) — one focused improvement per run
+This repo improves itself: a Hermes cron job fires **2–3 times a day
+(6:00 AM, 11:00 AM, 4:00 PM)** and follows [`DAILY.md`](DAILY.md) — one
+focused improvement per run
 (product fidelity, magic/charm, UX, performance, or robustness, rotating),
 day-versioned into `day3/`, `day4/`, … Each run verifies everything before
 pushing (syntax check, headless boot with zero errors, audio-path tests,

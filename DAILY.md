@@ -1,13 +1,15 @@
 # Daily improvement automation — snow-globe-mirror
 
-This repo improves itself daily via a Hermes cron job ("snow-globe-mirror
-daily improvement", 6:00 AM). This file is the job's instruction sheet —
-keep it current as the project evolves.
+This repo improves itself via a Hermes cron job ("snow-globe-mirror
+daily improvement") that fires **2–3 times a day — 6:00 AM, 11:00 AM,
+4:00 PM** — spaced so it never overlaps the 8:00 AM hogwarts-snow-globe
+job or itself. This file is the job's instruction sheet — keep it current
+as the project evolves.
 
 ## Mission
 
-Make the demo better every day — ONE focused, verified improvement per run.
-Never break what already works.
+Make the demo better — ONE focused, verified improvement per run, with
+**2–3 runs per day**. Never break what already works.
 
 ## Workflow (each run)
 
@@ -25,7 +27,10 @@ Never break what already works.
    Keep it small and verifiable — no rewrites.
 3. **Day-versioning**: run `./new-version.sh` (stamps the next `dayN` folder,
    repoints `latest`). Edit ONLY inside the new day folder
-   (`dayN/src/main.js`, `dayN/index.html`).
+   (`dayN/src/main.js`, `dayN/index.html`). With 2–3 runs/day this stamps
+   2–3 `dayN` folders per calendar day — each is one immutable update
+   snapshot; `latest` always points at the newest. Continuity remembers
+   your earlier runs today, so pick a DIFFERENT improvement each run.
 4. **Verify before any push** — all must pass:
    a. `node --check dayN/src/main.js`
    b. Server: `curl -s -o /dev/null -w '%{http_code}' http://localhost:8473/`

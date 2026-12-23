@@ -246,5 +246,10 @@ Make the demo better — ONE focused, verified improvement per run, with
   → pulse decays to 0)
 - `test_visibility_pause.py` — render-loop pause test (3 phases: live loop
   climbs; simulated hidden → frameCount frozen; visible → climbs again)
+- `test_reduced_motion.py` — prefers-reduced-motion test (7 phases: default
+  auto-rotate on; live OS flip → auto-rotate off + Spin unlit; reload under
+  emulation → same; Spin opt-in under RM then absorbed OS flip (manual choice
+  stands, flag consumed); shake under RM → calm swirl 0.45, zero zoom-pulse,
+  zero wobble; emulation cleared → normal shake restored)
 - `make_gallery_sheet.py` — labeled contact sheet of the gallery for
   one-pass vision triage

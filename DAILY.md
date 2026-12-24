@@ -250,6 +250,10 @@ Make the demo better — ONE focused, verified improvement per run, with
   → pulse decays to 0)
 - `test_visibility_pause.py` — render-loop pause test (3 phases: live loop
   climbs; simulated hidden → frameCount frozen; visible → climbs again)
+- `test_context_loss.py` — WebGL context-loss test (3 phases: live loop;
+  forced `WEBGL_lose_context` loss → frameCount frozen + honest banner +
+  `contextLost` true; restore → loop resumes, banner cleared, scene draws
+  again with zero errors)
 - `test_reduced_motion.py` — prefers-reduced-motion test (7 phases: default
   auto-rotate on; live OS flip → auto-rotate off + Spin unlit; reload under
   emulation → same; Spin opt-in under RM then absorbed OS flip (manual choice

@@ -195,7 +195,7 @@ faithful replica look) are encoded as non-regressable constraints.
 `window.__mirror` (scene, state, shake(), setSwitch() legacy shim,
 setLightToggle(), setMusicToggle(), setNight(), songs, auroraSky,
 auroraSkyUniforms, bearLoaded, glbStatus, musicPulse, frameCount,
-reducedMotion, zoomPulse, wobble).
+reducedMotion, contextLost, zoomPulse, wobble).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`
 `?night=0` (day mode; night is the default) `?aa=off`
 Full quality (bloom, shadows, full particle counts) is the **default on every
@@ -209,6 +209,11 @@ resumes cleanly when you come back (the clock delta is flushed, so no
 frame-time spike). The music box is unaffected — every note is
 pre-scheduled on the audio clock, so it keeps playing while the tab is in
 the background, exactly like the real globe.
+
+**GPU context-loss resilience:** if the browser drops the WebGL context
+(mobile background pressure, GPU/driver reset), the scene pauses with an
+honest on-page notice instead of freezing silently, and resumes cleanly —
+with a boot-fade re-entry — when the context is restored.
 
 **Accessibility — reduced motion:** the demo honors the OS "reduce motion"
 setting (`prefers-reduced-motion`). With it on, the globe does not

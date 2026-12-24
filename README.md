@@ -85,6 +85,9 @@ and education.
   state instead of pretending to play).
 - **Swirling glitter**: continuous swirl (differential rotation like a real water
   globe); tap/click the globe (or press Space) for a shake vortex burst.
+- **Campfire smoke**: soft warm-grey wisps rise, sway, expand and dissolve above
+  the flames while the light is on — normal-blended (they never glow like fire),
+  fading smoothly with the 💡 LIGHT toggle. `?nosmoke=1` opts them out.
 
 Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
 60% resin / 30% water / 10% glass, handcrafted, 3 AA batteries,
@@ -195,9 +198,10 @@ faithful replica look) are encoded as non-regressable constraints.
 `window.__mirror` (scene, state, shake(), setSwitch() legacy shim,
 setLightToggle(), setMusicToggle(), setNight(), songs, auroraSky,
 auroraSkyUniforms, bearLoaded, glbStatus, musicPulse, frameCount,
-reducedMotion, contextLost, zoomPulse, wobble).
+reducedMotion, contextLost, smokeLevel, smokeWisps, composer, zoomPulse,
+wobble).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`
-`?night=0` (day mode; night is the default) `?aa=off`
+`?night=0` (day mode; night is the default) `?aa=off` `?nosmoke=1`
 Full quality (bloom, shadows, full particle counts) is the **default on every
 device**. `?lite=1` opts into the battery/performance lite path (fewer
 particles, no bloom/shadows); `?full=1` / `?hq=1` are legacy aliases that

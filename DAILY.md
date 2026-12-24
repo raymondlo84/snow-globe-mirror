@@ -254,6 +254,15 @@ Make the demo better — ONE focused, verified improvement per run, with
   forced `WEBGL_lose_context` loss → frameCount frozen + honest banner +
   `contextLost` true; restore → loop resumes, banner cleared, scene draws
   again with zero errors)
+- `test_smoke.py` — campfire smoke-wisp test (3 phases: light on → wisps
+  visible with opacity; light off → smokeLevel eases to 0, wisps invisible;
+  light back on → wisps recover; zero errors throughout). NOTE: the ease is
+  frame-rate bound — SwiftShader needs long drains (~25 s), don't tighten.
+- `capture_smoke.py` / `frozen_ab_smoke.py` / `ab_diff.py` / `side_by_side.py`
+  / `crop_upscale.py` / `downscale.py` — smoke QA harness: dedicated column
+  close-up, frozen same-time composer A/B (isolates the smoke from animation
+  phase noise), pixel diff, labeled side-by-side composite, crop+upscale and
+  sheet downscale helpers.
 - `test_reduced_motion.py` — prefers-reduced-motion test (7 phases: default
   auto-rotate on; live OS flip → auto-rotate off + Spin unlit; reload under
   emulation → same; Spin opt-in under RM then absorbed OS flip (manual choice

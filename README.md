@@ -38,8 +38,9 @@ and education.
 - **Scene inside the dome**: snowman — proper 3D model (CC0) carrying the
   product's black top hat w/ red band, carrot nose, red scarf w/ gold trim,
   stick arms, coal buttons — a girl in a red coat/hat (left), a boy in a blue
-  jacket w/ Santa hat (right), snow-dusted firs, and a small **campfire at the
-  snowman's feet** (the LED source).
+  jacket w/ Santa hat (right) cradling a small dark sack with both hands at
+  chest level (the product photo's pose), snow-dusted firs, and a small
+  **campfire at the snowman's feet** (the LED source).
 - **Base**: tiered fir-tree silhouette with scalloped branch skirts, gold bead
   garland swags strung with COLORFUL twinkling fairy lights (gold, red,
   green, blue, pink, cyan — bloom glow at night, embers when LIGHT is off,
@@ -146,6 +147,11 @@ striped ornament (marbled swirl ≠ the product's diagonal stitching).
   gentle idle breathing + sway
 
   ![teddy](screenshots/10-teddy-hero.png)
+
+- **Boy hero** — the product photo's pose: both arms bent, hands meeting in
+  front of the chest cradling a small dark sack (day8 fidelity fix)
+
+  ![boy](screenshots/11-boy-hero.png)
 
 ## Run
 

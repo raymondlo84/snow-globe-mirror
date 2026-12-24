@@ -16,6 +16,7 @@ SHOTS = [
     ('08-campfire-closeup.png', '08 fire'),
     ('09-toggles-closeup.png', '09 toggles'),
     ('10-teddy-hero.png', '10 teddy'),
+    ('11-boy-hero.png', '11 boy'),
 ]
 
 def main():
@@ -31,7 +32,7 @@ def main():
         tw.append((im.resize((w, H)), lab))
     cw = max(im.width for im, _ in tw)
     pad = 8
-    rows = 2
+    rows = (len(tw) + cols - 1) // cols
     sheet = Image.new('RGB', (cols * (cw + pad) + pad, rows * (H + 26 + pad) + pad),
                       (20, 20, 24))
     d = ImageDraw.Draw(sheet)
@@ -41,7 +42,7 @@ def main():
         y = pad + r * (H + 26 + pad)
         sheet.paste(im, (x, y))
         d.text((x + 2, y + H + 4), lab, fill=(240, 240, 240))
-    out = '/tmp/gallery-sheet-day5.png'
+    out = '/tmp/gallery-sheet.png'
     sheet.save(out)
     print(out, sheet.size)
 

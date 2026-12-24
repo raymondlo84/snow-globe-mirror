@@ -103,4 +103,12 @@ async def main():
     await c.screenshot(f'{SHOTS}/10-teddy-hero.png')
     print('10 teddy')
 
+    # 11 boy hero — product-photo hold pose: both arms bent, hands meeting
+    # in front of the chest cradling a small dark sack (day8 fidelity fix).
+    # Camera 7.3 units out so OrbitControls' minDistance=6.5 never clamps it.
+    await cam(c, -3.9, 5.2, 5.6, 1.32, 4.2, 0.64)
+    await c.drain(1.2)
+    await c.screenshot(f'{SHOTS}/11-boy-hero.png')
+    print('11 boy')
+
 asyncio.run(main())

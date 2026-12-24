@@ -238,8 +238,12 @@ Make the demo better — ONE focused, verified improvement per run, with
 ## Verification harness (scripts/)
 
 - `verify_probe.py` — boot + state + music + shake check via CDP
-- `capture_gallery.py` — 10-shot feature gallery (screenshots/; shot 09 is a
-  DOM clip close-up of the split LIGHT/MUSIC control bar)
+- `capture_gallery.py` — 11-shot feature gallery (screenshots/; shot 09 is a
+  DOM clip close-up of the split LIGHT/MUSIC control bar; shot 11 is the
+  boy-figure hero close-up — the product-photo hold pose)
+- `capture_boy.py` — single-shot boy close-up (un-clamps OrbitControls
+  minDistance so the pose can be inspected up close; takes an output path +
+  optional `cam` override)
 - `test_audio_gestures.py` — trusted-click audio-path test (4 phases)
 - `test_music_pulse.py` — trusted-click music-reactive garland pulse test
   (3 phases: off → pulse 0; on → pulse oscillates with the notes; off again

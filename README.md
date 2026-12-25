@@ -92,6 +92,11 @@ and education.
 - **Campfire smoke**: soft warm-grey wisps rise, sway, expand and dissolve above
   the flames while the light is on — normal-blended (they never glow like fire),
   fading smoothly with the 💡 LIGHT toggle. `?nosmoke=1` opts them out.
+- **Outdoor snowfall**: gentle cool-white snow drifts down through the night air
+  around the globe (the product IS the "Snowflakes" waterglobe) — 950 flakes in
+  a wide annulus, swaying, twinkling and wrapping as they fall; night-gated like
+  the aurora (fades out in day mode), depth-correct behind the glass, and it
+  dissolves near the lens instead of smearing. `?nosnowout=1` opts it out.
 
 Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
 60% resin / 30% water / 10% glass, handcrafted, 3 AA batteries,
@@ -203,10 +208,11 @@ faithful replica look) are encoded as non-regressable constraints.
 setLightToggle(), setMusicToggle(), setNight(), resetView(), homeView,
 resetTweenActive, songs, auroraSky,
 auroraSkyUniforms, bearLoaded, glbStatus, musicPulse, frameCount,
-reducedMotion, contextLost, smokeLevel, smokeWisps, composer, zoomPulse,
-wobble).
+reducedMotion, contextLost, smokeLevel, smokeWisps, outdoorSnow, snowNight,
+composer, zoomPulse, wobble).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`
 `?night=0` (day mode; night is the default) `?aa=off` `?nosmoke=1`
+`?nosnowout=1`
 Full quality (bloom, shadows, full particle counts) is the **default on every
 device**. `?lite=1` opts into the battery/performance lite path (fewer
 particles, no bloom/shadows); `?full=1` / `?hq=1` are legacy aliases that

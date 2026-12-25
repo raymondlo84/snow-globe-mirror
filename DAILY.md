@@ -258,6 +258,12 @@ Make the demo better — ONE focused, verified improvement per run, with
   visible with opacity; light off → smokeLevel eases to 0, wisps invisible;
   light back on → wisps recover; zero errors throughout). NOTE: the ease is
   frame-rate bound — SwiftShader needs long drains (~25 s), don't tighten.
+- `test_snow_out.py` — outdoor snowfall test (5 phases: night → snowNight eases
+  to 1 + points visible + uTime advancing; draw-call delta of exactly 1 when the
+  Points object is removed (objective render proof); day → snowNight 0 + pass
+  skipped; night again → recovers; `?nosnowout=1` → off from the start; zero
+  errors). Uses the counter-variable + drain pattern (the CDP bridge does not
+  resolve promise-returning evals).
 - `test_reset_view.py` — Reset View test (5 phases: homeView == boot pose +
   resetView() converges; wheel cancels an in-flight tween; trusted click on
   🎯 Reset converges; trusted `r` key converges; `?cam` launch homes to the

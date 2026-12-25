@@ -85,6 +85,10 @@ and education.
   state instead of pretending to play).
 - **Swirling glitter**: continuous swirl (differential rotation like a real water
   globe); tap/click the globe (or press Space) for a shake vortex burst.
+- **Reset view**: orbit/zoom anywhere you like — the 🎯 **Reset** button (or the
+  `r` key) glides the camera back to the opening framing over ~0.7 s; grabbing
+  the globe or scrolling mid-glide cancels it. The hint pill sits above the
+  control bar (its own row), so every button is always visible.
 - **Campfire smoke**: soft warm-grey wisps rise, sway, expand and dissolve above
   the flames while the light is on — normal-blended (they never glow like fire),
   fading smoothly with the 💡 LIGHT toggle. `?nosmoke=1` opts them out.
@@ -196,7 +200,8 @@ faithful replica look) are encoded as non-regressable constraints.
 ## Debug hooks
 
 `window.__mirror` (scene, state, shake(), setSwitch() legacy shim,
-setLightToggle(), setMusicToggle(), setNight(), songs, auroraSky,
+setLightToggle(), setMusicToggle(), setNight(), resetView(), homeView,
+resetTweenActive, songs, auroraSky,
 auroraSkyUniforms, bearLoaded, glbStatus, musicPulse, frameCount,
 reducedMotion, contextLost, smokeLevel, smokeWisps, composer, zoomPulse,
 wobble).

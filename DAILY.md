@@ -258,6 +258,12 @@ Make the demo better — ONE focused, verified improvement per run, with
   visible with opacity; light off → smokeLevel eases to 0, wisps invisible;
   light back on → wisps recover; zero errors throughout). NOTE: the ease is
   frame-rate bound — SwiftShader needs long drains (~25 s), don't tighten.
+- `test_reset_view.py` — Reset View test (5 phases: homeView == boot pose +
+  resetView() converges; wheel cancels an in-flight tween; trusted click on
+  🎯 Reset converges; trusted `r` key converges; `?cam` launch homes to the
+  ?cam pose; zero errors). Disables damping on the rig for deterministic
+  asserts (auto-rotate damping residual would leave a ~0.07-unit settle
+  offset) — shipped defaults untouched.
 - `capture_smoke.py` / `frozen_ab_smoke.py` / `ab_diff.py` / `side_by_side.py`
   / `crop_upscale.py` / `downscale.py` — smoke QA harness: dedicated column
   close-up, frozen same-time composer A/B (isolates the smoke from animation

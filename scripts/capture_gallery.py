@@ -111,4 +111,25 @@ async def main():
     await c.screenshot(f'{SHOTS}/11-boy-hero.png')
     print('11 boy')
 
+    # 12 help panel (day13 UX) — trusted click on the ❓ Help button, then a
+    # full frame with the controls & shortcuts panel open (top right).
+    # Taller viewport for this shot only: the panel needs ~450px of height to
+    # show all rows without its scrollbar (real devices are all >= 650px;
+    # the default 493px QA window would crop the last rows). try/finally so a
+    # mid-block failure can never leave the override stuck on the shared
+    # :9333 target (overrides survive Page.navigate and would resize every
+    # shot of all subsequent runs).
+    await c.send("Emulation.setDeviceMetricsOverride",
+                 {"width": 780, "height": 760, "deviceScaleFactor": 1, "mobile": False})
+    try:
+        await c.drain(0.8)
+        rect = json.loads(await c.eval(
+            "JSON.stringify(document.getElementById('btn-help').getBoundingClientRect())"))
+        await click(c, int(rect['x'] + rect['width'] / 2), int(rect['y'] + rect['height'] / 2))
+        await c.drain(1.2)
+        await c.screenshot(f'{SHOTS}/12-help-panel.png')
+    finally:
+        await c.send("Emulation.clearDeviceMetricsOverride")
+    print('12 help')
+
 asyncio.run(main())

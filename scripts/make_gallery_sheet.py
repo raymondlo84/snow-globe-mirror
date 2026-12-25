@@ -17,6 +17,7 @@ SHOTS = [
     ('09-toggles-closeup.png', '09 toggles'),
     ('10-teddy-hero.png', '10 teddy'),
     ('11-boy-hero.png', '11 boy'),
+    ('12-help-panel.png', '12 help'),
 ]
 
 def main():

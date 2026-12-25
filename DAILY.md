@@ -238,9 +238,11 @@ Make the demo better — ONE focused, verified improvement per run, with
 ## Verification harness (scripts/)
 
 - `verify_probe.py` — boot + state + music + shake check via CDP
-- `capture_gallery.py` — 11-shot feature gallery (screenshots/; shot 09 is a
+- `capture_gallery.py` — 12-shot feature gallery (screenshots/; shot 09 is a
   DOM clip close-up of the split LIGHT/MUSIC control bar; shot 11 is the
-  boy-figure hero close-up — the product-photo hold pose)
+  boy-figure hero close-up — the product-photo hold pose; shot 12 is the
+  help panel open, captured at a 760px-tall emulated viewport so every row
+  fits without its scrollbar)
 - `capture_boy.py` — single-shot boy close-up (un-clamps OrbitControls
   minDistance so the pose can be inspected up close; takes an output path +
   optional `cam` override)
@@ -270,6 +272,11 @@ Make the demo better — ONE focused, verified improvement per run, with
   ?cam pose; zero errors). Disables damping on the rig for deterministic
   asserts (auto-rotate damping residual would leave a ~0.07-unit settle
   offset) — shipped defaults untouched.
+- `test_help_panel.py` — Help panel test (5 phases + zero-error gate: trusted
+  `?` keydown opens #helppanel; trusted Escape closes it; trusted click on
+  ❓ Help opens + ✕ closes; `?` swaps out of an open tracklist (exclusivity);
+  hint pill mentions "? for help"). All interactions use REAL trusted input —
+  panel state is read from the DOM, never from a debug hook.
 - `capture_smoke.py` / `frozen_ab_smoke.py` / `ab_diff.py` / `side_by_side.py`
   / `crop_upscale.py` / `downscale.py` — smoke QA harness: dedicated column
   close-up, frozen same-time composer A/B (isolates the smoke from animation

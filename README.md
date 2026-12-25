@@ -89,6 +89,10 @@ and education.
   `r` key) glides the camera back to the opening framing over ~0.7 s; grabbing
   the globe or scrolling mid-glide cancels it. The hint pill sits above the
   control bar (its own row), so every button is always visible.
+- **Help panel**: press `?` (or click ❓ **Help**) for an in-page list of every
+  control and shortcut — drag/scroll/tap, the L/M/N/H/R keys, 1–8 song jumps —
+  with a phone-note and the `?lite=1` battery-saver tip. `Esc` closes any open
+  panel. The desktop hint pill points at it ("… · ? for help").
 - **Campfire smoke**: soft warm-grey wisps rise, sway, expand and dissolve above
   the flames while the light is on — normal-blended (they never glow like fire),
   fading smoothly with the 💡 LIGHT toggle. `?nosmoke=1` opts them out.
@@ -164,6 +168,11 @@ striped ornament (marbled swirl ≠ the product's diagonal stitching).
   front of the chest cradling a small dark sack (day8 fidelity fix)
 
   ![boy](screenshots/11-boy-hero.png)
+
+- **Help panel** — every control & shortcut in one place (`?` key or ❓ Help;
+  `Esc` closes) (day13 UX)
+
+  ![help](screenshots/12-help-panel.png)
 
 ## Run
 

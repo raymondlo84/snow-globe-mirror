@@ -101,6 +101,11 @@ and education.
   a wide annulus, swaying, twinkling and wrapping as they fall; night-gated like
   the aurora (fades out in day mode), depth-correct behind the glass, and it
   dissolves near the lens instead of smearing. `?nosnowout=1` opts it out.
+- **Firelight glints**: tiny warm catch-lights flash on the metallic base
+  decor — the silver star, bell rims, glossy baubles, candy-cane hook and the
+  teardrop cap — like the campfire's LED catching polished surfaces. Each is
+  a sharp desynced flash (never a steady dot), fades with the 💡 LIGHT toggle,
+  and stays sub-bloom so the garland keeps the glow. `?noglint=1` opts out.
 
 Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
 60% resin / 30% water / 10% glass, handcrafted, 3 AA batteries,
@@ -174,6 +179,11 @@ striped ornament (marbled swirl ≠ the product's diagonal stitching).
 
   ![help](screenshots/12-help-panel.png)
 
+- **Firelight glints** — warm catch-lights flashing on the star, bells, glossy
+  baubles and cane hook (day15 charm; captured with every flash pinned on)
+
+  ![glints](screenshots/13-glints-closeup.png)
+
 ## Run
 
 ```bash
@@ -218,10 +228,11 @@ setLightToggle(), setMusicToggle(), setNight(), resetView(), homeView,
 resetTweenActive, songs, auroraSky,
 auroraSkyUniforms, bearLoaded, glbStatus, musicPulse, frameCount,
 reducedMotion, contextLost, smokeLevel, smokeWisps, outdoorSnow, snowNight,
+glints, glintLevel, setGlintPeak(),
 composer, zoomPulse, wobble).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`
 `?night=0` (day mode; night is the default) `?aa=off` `?nosmoke=1`
-`?nosnowout=1`
+`?nosnowout=1` `?noglint=1`
 Full quality (bloom, shadows, full particle counts) is the **default on every
 device**. `?lite=1` opts into the battery/performance lite path (fewer
 particles, no bloom/shadows); `?full=1` / `?hq=1` are legacy aliases that

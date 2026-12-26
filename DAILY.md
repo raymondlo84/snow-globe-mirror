@@ -275,6 +275,15 @@ Make the demo better — ONE focused, verified improvement per run, with
   NOTE: the shadow map is throttled (`shadowMap.autoUpdate=false`) — if a
   future change adds or animates a SHADOW-CASTING object, call
   `markShadowsDirty()` at its invalidation point or its shadow will freeze.
+- `test_glints.py` — day15 firelight-glint test (5 phases: light on + peak
+  pinned → every glint visible/opaque; LIGHT off → level 0 + hidden; light on
+  again → recovers; natural twinkle fires in ≥2/8 samples; `?noglint=1` off
+  from the start; zero errors). Glints are CHILDREN of their host decor meshes
+  (star/bells/baubles/cane) with provably-outside local offsets — no world
+  math, no burial. Sub-bloom by design (peak additive ~0.7 < 1.25 threshold);
+  while LIGHT is on all glints stay `visible` (opacity 0 when dark) so the
+  per-frame draw-call count is constant — test_snow_out's delta-1 proof relies
+  on that.
 - `test_reset_view.py` — Reset View test (5 phases: homeView == boot pose +
   resetView() converges; wheel cancels an in-flight tween; trusted click on
   🎯 Reset converges; trusted `r` key converges; `?cam` launch homes to the

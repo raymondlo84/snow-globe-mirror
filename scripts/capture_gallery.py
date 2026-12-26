@@ -132,4 +132,23 @@ async def main():
         await c.send("Emulation.clearDeviceMetricsOverride")
     print('12 help')
 
+    # 13 firelight glints (day15 charm) — base-decor close-up with every
+    # flash pinned on via setGlintPeak (the sin^10 twinkle is time-driven, so
+    # an unpinned capture would be a lottery). Close the help panel shot 12
+    # left open first (trusted Escape — the panel must not cover the frame),
+    # and restore the natural twinkle after the shot so the hook never leaks
+    # into later runs.
+    await c.send("Input.dispatchKeyEvent", {"type": "rawKeyDown", "key": "Escape",
+                                            "code": "Escape", "windowsVirtualKeyCode": 27})
+    await c.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Escape",
+                                            "code": "Escape", "windowsVirtualKeyCode": 27})
+    await c.drain(0.5)
+    await cam(c, 0.3, 4.3, 9.0, -0.5, 2.5, 2.3)
+    await c.drain(1.2)
+    await c.eval("window.__mirror.setGlintPeak(true); 'ok'")
+    await c.drain(0.8)
+    await c.screenshot(f'{SHOTS}/13-glints-closeup.png')
+    await c.eval("window.__mirror.setGlintPeak(false); 'ok'")
+    print('13 glints')
+
 asyncio.run(main())

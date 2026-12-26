@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glitzhome Snowman Water Globe — 150mm Musical Lighted Replica</title>
+<style>
+  :root{
+    --panel: rgba(16,20,30,.78);
+    --panel-border: rgba(255,255,255,.14);
+    --text: #f2ede4;
+    --muted: #b9b2a4;
+    --accent: #e5484d;
+    --gold: #d9a62e;
+    --green: #2e7d32;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; overflow:hidden; background:#0a0e1a;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color:var(--text); -webkit-user-select:none; user-select:none; }
+  #scene{ position:fixed; inset:0; display:block; touch-action:none; }
+
+  .panel{ background:var(--panel); border:1px solid var(--panel-border);
+    border-radius:12px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+  #titlebar{ position:fixed; top:calc(12px + env(safe-area-inset-top, 0px)); left:calc(12px + env(safe-area-inset-left, 0px)); padding:10px 14px; max-width:min(420px, 72vw); z-index:10; }
+  #titlebar h1{ font-size:15px; font-weight:700; letter-spacing:.2px; }
+  #titlebar h1 .flake{ color:var(--gold); }
+  #titlebar p{ font-size:11px; color:var(--muted); margin-top:3px; line-height:1.45; }
+
+  #hud{ position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:8px; z-index:10; width:min(680px, 96vw); }
+
+  #nowplaying{ padding:6px 14px; font-size:12px; color:var(--text); display:none; align-items:center; gap:8px; }
+  #nowplaying.show{ display:flex; }
+  #nowplaying .note{ color:var(--gold); }
+  #nowplaying .prog{ width:120px; height:3px; border-radius:2px; background:rgba(255,255,255,.15); overflow:hidden; }
+  #nowplaying .prog i{ display:block; height:100%; width:0%; background:var(--gold); }
+
+  #controls{ display:flex; align-items:center; gap:8px; padding:8px 10px; flex-wrap:wrap; justify-content:center; }
+
+  /* --- two independent switches: LIGHT and MUSIC --- */
+  #switchbox{ display:flex; align-items:center; gap:14px; }
+  .mtog{ display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none; }
+  .mtog .mlbl{ font-size:10px; letter-spacing:.8px; color:var(--muted); font-weight:700; }
+  .mtog .track{ position:relative; width:40px; height:22px; border-radius:11px;
+    background:linear-gradient(180deg,#14161c,#0b0d12); border:1px solid rgba(255,255,255,.18);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.6); transition:background .2s, border-color .2s; }
+  .mtog .track::after{ content:''; position:absolute; top:2px; left:2px; width:16px; height:16px;
+    border-radius:50%; background:linear-gradient(180deg,#e8e4da,#b9b4a8);
+    box-shadow:0 1px 4px rgba(0,0,0,.5); transition:transform .18s cubic-bezier(.4,1.4,.6,1), background .2s; }
+  .mtog.on .track{ background:rgba(255,215,106,.18); border-color:rgba(255,215,106,.55); }
+  .mtog.on .track::after{ transform:translateX(18px); background:linear-gradient(180deg,#ffe9a8,#ffd76a); }
+  .mtog.on .mlbl{ color:#ffd76a; }
+  .mtog.pending .track{ animation:mtogPulse 1.3s ease-in-out infinite; }
+  @keyframes mtogPulse{
+    0%,100%{ box-shadow: inset 0 2px 5px rgba(0,0,0,.6), 0 0 0 0 rgba(255,215,106,.45); }
+    50%{ box-shadow: inset 0 2px 5px rgba(0,0,0,.6), 0 0 0 6px rgba(255,215,106,0); }
+  }
+
+  .btn{ appearance:none; border:1px solid var(--panel-border); background:rgba(255,255,255,.06);
+    color:var(--text); border-radius:9px; padding:7px 11px; font-size:12px; cursor:pointer; white-space:nowrap; }
+  .btn:hover{ background:rgba(255,255,255,.13); }
+  .btn.on{ border-color:var(--gold); color:#ffd76a; }
+
+  #hint{ padding:7px 12px; font-size:11px; color:var(--muted); max-width:100%; }
+
+  #fps{ position:fixed; top:calc(12px + env(safe-area-inset-top, 0px)); right:calc(12px + env(safe-area-inset-right, 0px)); padding:5px 9px; font-size:10px; color:var(--muted); z-index:10;
+    font-variant-numeric: tabular-nums; }
+
+  /* only interactive bits swallow pointer events — the fixed info boxes must
+     let orbit/tap through to the canvas underneath */
+  #hud, #titlebar, #hint, #fps, #nowplaying { pointer-events: none; }
+  #controls, .sidepanel { pointer-events: auto; }
+
+  /* --- sliding panels --- */
+  .sidepanel{ position:fixed; top:64px; right:12px; width:min(300px, 86vw);
+    max-height:calc(100vh - 160px);   /* fallback for WebKit < 15.4 (no dvh) */
+    max-height:calc(100dvh - 160px);
+    overflow-y:auto; padding:14px; z-index:11; display:none; }
+  .sidepanel.show{ display:block; }
+  .sidepanel h2{ font-size:13px; margin-bottom:8px; color:var(--gold); letter-spacing:.4px; }
+  .sidepanel .close{ position:absolute; top:8px; right:10px; cursor:pointer; color:var(--muted); font-size:14px; }
+  #tracklist ol{ list-style:none; }
+  #tracklist li{ padding:7px 9px; border-radius:8px; font-size:12px; cursor:pointer; display:flex; gap:8px; align-items:center; }
+  #tracklist li:hover{ background:rgba(255,255,255,.08); }
+  #tracklist li.playing{ background:rgba(217,166,46,.16); color:#ffd76a; }
+  #tracklist li .num{ color:var(--muted); font-size:10px; width:14px; }
+  #infopanel p, #infopanel li{ font-size:11.5px; color:var(--muted); line-height:1.55; }
+  #infopanel ul{ margin:6px 0 10px 16px; }
+  #infopanel strong{ color:var(--text); }
+
+  /* --- help panel (day13): controls & shortcuts --- */
+  #helppanel ul{ list-style:none; margin:4px 0 0; }
+  #helppanel li{ display:flex; align-items:center; gap:8px; padding:5px 2px;
+    font-size:11.5px; color:var(--muted); line-height:1.4;
+    border-bottom:1px solid rgba(255,255,255,.06); }
+  #helppanel li:last-child{ border-bottom:none; }
+  #helppanel kbd{ font:11px ui-monospace, SFMono-Regular, Menlo, monospace;
+    background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.20);
+    border-bottom-width:2px; border-radius:5px; padding:1px 6px;
+    color:var(--text); white-space:nowrap; }
+  #helppanel .k{ color:var(--text); white-space:nowrap; }
+  #helppanel p.note{ margin-top:10px; font-size:10.5px; color:var(--muted); line-height:1.5; }
+  #helppanel code{ font:10.5px ui-monospace, monospace; color:var(--gold); }
+
+  #err{ position:fixed; inset:auto 0 0 0; z-index:99; display:none; background:#5c1a1a; color:#ffd9d9;
+    font:12px/1.5 ui-monospace, monospace; padding:10px 14px; max-height:38vh; overflow:auto; white-space:pre-wrap; }
+  #err.show{ display:block; }
+
+  #boot{ position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
+    background:#0a0e1a; color:var(--muted); font-size:13px; flex-direction:column; gap:10px; }
+  #boot .spin{ width:26px; height:26px; border:3px solid rgba(255,255,255,.15); border-top-color:var(--gold);
+    border-radius:50%; animation:sp 1s linear infinite; }
+  @keyframes sp{ to{ transform:rotate(360deg);} }
+  #boot.done{ display:none; }
+
+  @media (max-width:640px){
+    #titlebar p{ display:none; }
+    #hint{ display:none; }
+    #controls{ gap:6px; padding:6px 8px; }
+    .btn{ padding:6px 9px; font-size:11px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="boot"><div class="spin"></div><div>Polishing the glass…</div></div>
+
+<div id="titlebar" class="panel">
+  <h1><span class="flake">❄</span> Glitzhome Snowman Water Globe</h1>
+  <p>150mm musical &amp; lighted replica · Model #2040300004 · 7.75″ H × 6.25″ · resin / water / glass ·
+     swirl the snow by tapping the globe</p>
+</div>
+
+<div id="fps" class="panel">-- fps</div>
+
+<div id="hud">
+  <div id="hint" class="panel">Tap the globe to swirl the snow ✨ · drag to orbit · scroll to zoom · ? for help</div>
+  <div id="nowplaying" class="panel"><span class="note">♪</span><span id="np-text">—</span><span class="prog"><i id="np-bar"></i></span></div>
+  <div id="controls" class="panel">
+    <div id="switchbox">
+      <div class="mtog on" id="light-sw" role="switch" tabindex="0" aria-checked="true"
+           aria-label="Campfire light" title="Warm LED light from inside the globe">
+        <span class="mlbl">💡 LIGHT</span><span class="track"></span>
+      </div>
+      <div class="mtog" id="music-sw" role="switch" tabindex="0" aria-checked="false"
+           aria-label="Music box" title="8-song cycle music box — starts on click">
+        <span class="mlbl" id="music-lbl">🎵 MUSIC</span><span class="track"></span>
+      </div>
+      <div class="mtog" id="hdr-sw" role="switch" tabindex="0" aria-checked="false"
+           aria-label="HDR wide gamut mode" title="Display-P3 wide gamut + extended tone range — the best WebGL can do on iPhone (true PQ/HLG needs WebGPU)">
+        <span class="mlbl">✨ HDR</span><span class="track"></span>
+      </div>
+    </div>
+    <button class="btn" id="btn-next" title="Next song">⏭ Next</button>
+    <button class="btn" id="btn-day" title="Day / night ambience">🌙 Night</button>
+    <button class="btn" id="btn-spin" title="Auto-rotate">🔄 Spin</button>
+    <button class="btn" id="btn-reset" title="Reset the camera to the opening view (R)">🎯 Reset</button>
+    <button class="btn" id="btn-list" title="Song list">🎵 Songs</button>
+    <button class="btn" id="btn-info">ℹ About</button>
+    <button class="btn" id="btn-help" title="Controls &amp; shortcuts (press ?)">❓ Help</button>
+  </div>
+</div>
+
+<div id="tracklist" class="sidepanel panel">
+  <span class="close" data-close="tracklist">✕</span>
+  <h2>8 Classic Christmas Songs — cycle play</h2>
+  <ol id="tracklist-ol"></ol>
+</div>
+
+<div id="infopanel" class="sidepanel panel">
+  <span class="close" data-close="infopanel">✕</span>
+  <h2>About this replica</h2>
+  <p><strong>Glitzhome 150mm Christmas Resin Lighted Musical Snowflakes Snowman Waterglobe</strong>
+     (Model #2040300004 · HD Internet #337332485).</p>
+  <ul>
+    <li><strong>Scene:</strong> snowman with top hat &amp; red scarf, two children, snow-dusted firs, campfire glow</li>
+    <li><strong>Base:</strong> tiered fir tree with gold bead garland, jingle bells, teddy bear, gift, star, candy cane &amp; ornaments</li>
+    <li><strong>Light:</strong> warm-white LED from inside — independent 💡 LIGHT switch (instant)</li>
+    <li><strong>Music:</strong> 8 classic Christmas songs, cycle play — independent 🎵 MUSIC switch</li>
+    <li><strong>Switches:</strong> light and music are separated — the real globe couples them on one 3-position switch, but browsers require a gesture before sound, so the light glows instantly and the music shows an honest "tap for music" state while blocked</li>
+    <li><strong>Real product:</strong> 7.75″ H × 6.25″ L × 6.25″ W · 60% resin / 30% water / 10% glass · handcrafted · 3 AA batteries · 6h-on/18h-off timer · indoor use</li>
+  </ul>
+  <p>This web replica reproduces every feature: swirling glitter, multicolor-warm light, cycle-playing music box, and light + music controls.</p>
+</div>
+
+<div id="helppanel" class="sidepanel panel">
+  <span class="close" data-close="helppanel">✕</span>
+  <h2>Controls &amp; shortcuts</h2>
+  <ul>
+    <li><span class="k">🖱 drag</span> orbit the globe &nbsp;·&nbsp; <span class="k">scroll / pinch</span> zoom</li>
+    <li><span class="k">👆 tap the globe</span> (or <kbd>Space</kbd>) — swirl the snow ✨</li>
+    <li><kbd>L</kbd> campfire light on / off</li>
+    <li><kbd>M</kbd> music box on / off</li>
+    <li><kbd>N</kbd> day / night ambience</li>
+    <li><kbd>H</kbd> HDR wide-gamut mode</li>
+    <li><kbd>1</kbd>–<kbd>8</kbd> jump straight to a song</li>
+    <li><kbd>R</kbd> glide the camera back to the opening view</li>
+    <li><kbd>?</kbd> open / close this panel &nbsp;·&nbsp; <kbd>Esc</kbd> close any panel</li>
+  </ul>
+  <p class="note">On a phone: drag to orbit, pinch to zoom, tap to swirl.
+     Battery-saver mode: add <code>?lite=1</code> to the URL.</p>
+</div>
+
+<div id="err"></div>
+
+<script>
+  // Error banner — registered BEFORE any module code can throw.
+  window.__errs = [];
+  function showErr(msg){
+    var e = document.getElementById('err');
+    window.__errs.push(String(msg));
+    e.textContent = window.__errs.join('\n');
+    e.classList.add('show');
+  }
+  window.addEventListener('error', function(ev){ showErr('ERROR: ' + (ev.message || ev.type) + (ev.filename ? ' @ ' + ev.filename + ':' + ev.lineno : '')); });
+  window.addEventListener('unhandledrejection', function(ev){ showErr('REJECTION: ' + (ev.reason && ev.reason.message || ev.reason)); });
+  // Boot watchdog: if the module never signs in, say why.
+  setTimeout(function(){
+    if (!window.__mirror || !window.__mirror.booted){
+      showErr('BOOT WATCHDOG: scene did not start within 10s. Common causes: WebGL unavailable, ' +
+             'page opened via file:// (must be http://), or a module failed to load (check console/network).');
+    }
+  }, 10000);
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./node_modules/three/build/three.module.js",
+    "three/addons/": "./node_modules/three/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

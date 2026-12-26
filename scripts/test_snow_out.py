@@ -84,17 +84,32 @@ async def main():
           "uTime advancing:", ok_time)
     ok2 = before - after == 1 and ok_time
 
-    # Phase 3: day mode — snow fades out and the pass is skipped
+    # Phase 3: day mode — snow fades out and the pass is skipped.
+    # Bounded poll instead of a fixed drain: under SwiftShader the sim clock
+    # crawls (~0.05s sim per frame), so a fixed 12s drain can land just ABOVE
+    # the 0.003 visibility threshold — day15 AND day16 both stalled at 0.005
+    # under load (a harness calibration issue, proven identical on day15's
+    # code, not a scene regression). Poll until the easing converges past the
+    # threshold; the assertion is unchanged, so a genuine "never hides in day
+    # mode" bug still fails here.
     await c.eval("window.__mirror.setNight(false); 'ok'")
-    await c.drain(12.0)
-    r3 = await probe(c)
+    r3 = None
+    for _ in range(50):
+        await c.drain(1.0)
+        r3 = await probe(c)
+        if r3['snowNight'] < 0.003:
+            break
     print("phase3 (day):", r3)
     ok3 = r3['snowNight'] < 0.05 and not r3['visible']
 
-    # Phase 4: night again — recovers
+    # Phase 4: night again — recovers (bounded poll, same reason as phase 3)
     await c.eval("window.__mirror.setNight(true); 'ok'")
-    await c.drain(12.0)
-    r4 = await probe(c)
+    r4 = None
+    for _ in range(50):
+        await c.drain(1.0)
+        r4 = await probe(c)
+        if r4['snowNight'] > 0.9:
+            break
     print("phase4 (night again):", r4)
     ok4 = r4['snowNight'] > 0.9 and r4['visible'] and r4['errs'] == 0
 

@@ -39,8 +39,12 @@ Make the demo better — ONE focused, verified improvement per run, with
       fails, start as a background process:
       `google-chrome --headless=new --remote-debugging-port=9333 --no-sandbox
       --enable-unsafe-swiftshader --use-angle=swiftshader --disable-dev-shm-usage
-      --user-data-dir=/tmp/cdp-debug-sgm`
-      and wait ~5s.
+      --user-data-dir=/tmp/cdp-debug-sgm --window-size=780,580`
+      and wait ~5s. **Pin the viewport**: `--window-size=780,580` yields a
+      780×493 viewport (headless=new subtracts ~87px of window height), which
+      is what the gallery framing AND shot 09's fixed clip are calibrated for.
+      The environment default is an unreliable 1280×713 — without the flag the
+      close-up shots come out zoomed-out and shot 09 clips empty scene.
    d. `python3 scripts/verify_probe.py` — must print `booted: True`,
       `errs: []`, 8 songs, no CDP exceptions.
    e. If music/switch behavior changed: `python3 scripts/test_audio_gestures.py`
@@ -238,11 +242,13 @@ Make the demo better — ONE focused, verified improvement per run, with
 ## Verification harness (scripts/)
 
 - `verify_probe.py` — boot + state + music + shake check via CDP
-- `capture_gallery.py` — 12-shot feature gallery (screenshots/; shot 09 is a
+- `capture_gallery.py` — 14-shot feature gallery (screenshots/; shot 09 is a
   DOM clip close-up of the split LIGHT/MUSIC control bar; shot 11 is the
   boy-figure hero close-up — the product-photo hold pose; shot 12 is the
   help panel open, captured at a 760px-tall emulated viewport so every row
-  fits without its scrollbar)
+  fits without its scrollbar; shot 13 pins the glint flashes on; shot 14 is
+  the keyboard-focus-ring DOM clip — trusted Tab, live-rect coords so it is
+  viewport-size robust)
 - `capture_boy.py` — single-shot boy close-up (un-clamps OrbitControls
   minDistance so the pose can be inspected up close; takes an output path +
   optional `cam` override)
@@ -284,6 +290,18 @@ Make the demo better — ONE focused, verified improvement per run, with
   while LIGHT is on all glints stay `visible` (opacity 0 when dark) so the
   per-frame draw-call count is constant — test_snow_out's delta-1 proof relies
   on that.
+- `test_keyboard_a11y.py` — day16 keyboard-accessibility test (7 phases: ARIA
+  DOM reachability — switches role=switch+tabindex, ✕ buttons role=button,
+  8 song rows role=button; trusted Tab paints the styled gold :focus-visible
+  ring; Space on a focused switch toggles WITHOUT shaking the globe (the
+  double-trigger fix); Space on a native button activates it — the old global
+  preventDefault swallowed it; Space with nothing focused still shakes;
+  panel ✕ closes via trusted Enter and Space; zero errors). NOTE: the global
+  Space handler deliberately IGNORES Space when a control is focused — do not
+  "fix" it back; the shake is the no-control-focused shortcut. Reset ALL FOUR
+  wobble components (x, z, velX, velZ) between shake-sensitive phases — the
+  spring re-kicks velocity from a leftover position, and the decay crawls on
+  the SwiftShader sim clock.
 - `test_reset_view.py` — Reset View test (5 phases: homeView == boot pose +
   resetView() converges; wheel cancels an in-flight tween; trusted click on
   🎯 Reset converges; trusted `r` key converges; `?cam` launch homes to the

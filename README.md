@@ -106,6 +106,12 @@ and education.
   teardrop cap — like the campfire's LED catching polished surfaces. Each is
   a sharp desynced flash (never a steady dot), fades with the 💡 LIGHT toggle,
   and stays sub-bloom so the garland keeps the glow. `?noglint=1` opts out.
+- **Keyboard accessible**: every control — the 💡/🎵/✨ switches, the buttons,
+  the song rows and the panel ✕ — is tab-reachable with a visible gold focus
+  ring (`:focus-visible`, so pointer users never see it), and <kbd>Space</kbd>/
+  <kbd>Enter</kbd> activate the focused control. Activating a control no longer
+  double-fires the globe shake, and <kbd>Space</kbd> now works on the native
+  buttons too (the old global handler swallowed it).
 
 Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
 60% resin / 30% water / 10% glass, handcrafted, 3 AA batteries,
@@ -183,6 +189,11 @@ striped ornament (marbled swirl ≠ the product's diagonal stitching).
   baubles and cane hook (day15 charm; captured with every flash pinned on)
 
   ![glints](screenshots/13-glints-closeup.png)
+
+- **Keyboard focus** — tab to any control and a gold ring shows where you are;
+  Space/Enter activate it (day16 a11y; ring is keyboard-focus only)
+
+  ![focus](screenshots/14-focus-ring.png)
 
 ## Run
 

@@ -151,4 +151,37 @@ async def main():
     await c.eval("window.__mirror.setGlintPeak(false); 'ok'")
     print('13 glints')
 
+    # 14 keyboard focus ring (day16 a11y) — fresh nav (default boot state),
+    # trusted Tab moves focus to the first control and the styled
+    # :focus-visible gold ring paints. DOM-clip of the control bar (coords
+    # computed from the live rect, so the shot is viewport-size robust) at
+    # 2x so the 2px ring is legible. Pointer users never see this ring —
+    # :focus-visible is keyboard/AT focus only.
+    await c.nav(URL + '?cam=0,5.0,12.6,0,4.2,0&bloom=full')
+    assert await boot(c)
+    await c.drain(2.0)
+    await c.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Tab",
+                                            "code": "Tab", "windowsVirtualKeyCode": 9})
+    await c.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Tab",
+                                            "code": "Tab", "windowsVirtualKeyCode": 9})
+    await c.drain(0.6)
+    focused = await c.eval("(document.activeElement && document.activeElement.id) || '?'")
+    # one eval → plain numbers (DOMRect accessors don't always survive
+    # JSON.stringify; window.innerWidth is a bare int that json.loads rejects)
+    geo = json.loads(await c.eval(
+        "JSON.stringify((() => { const r = document.getElementById('controls')"
+        ".getBoundingClientRect();"
+        "return { x: r.x, y: r.y, w: r.width, h: r.height, vw: window.innerWidth }; })())"))
+    x0 = max(0, int(geo['x']) - 12)
+    y0 = max(0, int(geo['y']) - 12)
+    cw = min(int(geo['w']) + 24, geo['vw'] - x0)
+    ch = int(geo['h']) + 24
+    r14 = await c.send("Page.captureScreenshot", {
+        "format": "png",
+        "clip": {"x": x0, "y": y0, "width": cw, "height": ch, "scale": 2},
+    })
+    with open(f'{SHOTS}/14-focus-ring.png', 'wb') as f:
+        f.write(base64.b64decode(r14["data"]))
+    print(f'14 focus ring (focused: {focused})')
+
 asyncio.run(main())

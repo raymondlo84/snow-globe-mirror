@@ -234,6 +234,19 @@ frame-time spike). The music box is unaffected — every note is
 pre-scheduled on the audio clock, so it keeps playing while the tab is in
 the background, exactly like the real globe.
 
+**Throttled shadow map (day14):** the 1024² PCFSoft depth pass re-renders
+only when a shadow caster's geometry actually changes — at boot, when a CC0
+model swaps in, and on GPU-context restore — instead of every frame. The
+scene's only continuously moving caster (the teddy's idle) is sub-texel
+(~1 texel at this map's resolution), so the picture is pixel-identical —
+verified by a controlled A/B where the cached map's render delta sat at or
+below the pure-animation noise floor — while every non-invalidation frame
+skips the whole depth pass (~34 draw calls). Camera orbit/zoom never affects
+light-space shadows, so the always-on auto-rotate was paying the full depth
+pass every frame for nothing. `shadowMap.autoUpdate=false` + an explicit
+`needsUpdate` arm at each invalidation point; r169 consumes the flag after
+each render, so arming is idempotent.
+
 **GPU context-loss resilience:** if the browser drops the WebGL context
 (mobile background pressure, GPU/driver reset), the scene pauses with an
 honest on-page notice instead of freezing silently, and resumes cleanly —

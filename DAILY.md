@@ -266,6 +266,15 @@ Make the demo better — ONE focused, verified improvement per run, with
   skipped; night again → recovers; `?nosnowout=1` → off from the start; zero
   errors). Uses the counter-variable + drain pattern (the CDP bridge does not
   resolve promise-returning evals).
+- `test_shadow_throttle.py` — day14 throttled-shadow-map test (5 phases:
+  autoUpdate===false + steady-state needsUpdate consumed; A/B draw calls prove
+  the depth pass costs ~34 calls that throttling skips and reverting restores;
+  arming needsUpdate re-renders on demand (peak recorder); GPU context
+  restore re-arms + loop resumes; `?lite=1` shadowMap disabled + clean boot).
+  Uses `Network.setCacheDisabled` so it provably runs the code under test.
+  NOTE: the shadow map is throttled (`shadowMap.autoUpdate=false`) — if a
+  future change adds or animates a SHADOW-CASTING object, call
+  `markShadowsDirty()` at its invalidation point or its shadow will freeze.
 - `test_reset_view.py` — Reset View test (5 phases: homeView == boot pose +
   resetView() converges; wheel cancels an in-flight tween; trusted click on
   🎯 Reset converges; trusted `r` key converges; `?cam` launch homes to the

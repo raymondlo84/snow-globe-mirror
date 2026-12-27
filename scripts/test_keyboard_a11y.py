@@ -110,7 +110,12 @@ async def main():
       errs: (window.__errs || []).length,
     })"""))
     print("Phase 1: fresh load + ARIA DOM")
-    check("version is day16", dom['ver'] == 'day16', dom['ver'])
+    # Expected version = the day folder `latest` points at (repo source of
+    # truth). Hardcoding it here made this test fail on EVERY version bump —
+    # derive it instead.
+    import os
+    expected_ver = os.readlink(os.path.join(os.path.dirname(__file__), '..', 'latest'))
+    check(f"version is {expected_ver}", dom['ver'] == expected_ver, dom['ver'])
     check("LIGHT switch role=switch tabindex=0 aria-checked",
           dom['light']['role'] == 'switch' and dom['light']['tabindex'] == '0'
           and dom['light']['checked'] in ('true', 'false'), json.dumps(dom['light']))

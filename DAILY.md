@@ -25,6 +25,18 @@ Make the demo better — ONE focused, verified improvement per run, with
    - performance
    - code robustness
    Keep it small and verifiable — no rewrites.
+
+   > **Rejected direction (day18 — do NOT retry):** sky-based charm (shooting
+   > stars / meteors / comets) cannot read in this framing. The dome fills the
+   > default camera (screen ≈ x 222–558, y 23–360 of 780×493), leaving only
+   > narrow side margins as open sky; a streak either projects onto the dome
+   > glass (reads as glare/reflection), hides behind the title card, or lands
+   > in the dim fade-out tail of its envelope at open-sky positions. The
+   > feature rendered correctly (A/B pixel-diff proven, sub-bloom, comet shape
+   > at 3× crop) but never communicated at 1× overview distance across many
+   > shape/size/placement attempts — removed cleanly per the skill's "cannot
+   > read after 2–3 attempts → remove, don't ship" rule. Charm belongs on the
+   > globe / base / decorations (the prominent, well-lit areas), NOT the sky.
 3. **Day-versioning**: run `./new-version.sh` (stamps the next `dayN` folder,
    repoints `latest`). Edit ONLY inside the new day folder
    (`dayN/src/main.js`, `dayN/index.html`). With 2–3 runs/day this stamps

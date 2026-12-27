@@ -49,7 +49,8 @@ and education.
   box and the teddy bear (no decoration reads flat), gold jingle bells +
   red ribbon, teddy bear w/ red bow tie
   (proper 3D model — gentle idle breathing + sway), red gift box w/ gold bow
-  (proper 3D model), white ornament w/ red stitching, silver star, candy cane, magenta teardrop drop & cream candle, and colored baubles.
+  (proper 3D model), white ornament w/ red stitching, silver star, **a pair of
+  candy canes** (left + right, mirroring the listing photo's two canes), magenta teardrop drop & cream candle, and colored baubles.
 - **Light**: warm-white LED glowing from inside (💡 LIGHT toggle), with
   flicker + bloom. The 🌙/☀️ ambience button shows the CURRENT mode; it
   mirrors the product's Night/Day photos.
@@ -102,7 +103,7 @@ and education.
   the aurora (fades out in day mode), depth-correct behind the glass, and it
   dissolves near the lens instead of smearing. `?nosnowout=1` opts it out.
 - **Firelight glints**: tiny warm catch-lights flash on the metallic base
-  decor — the silver star, bell rims, glossy baubles, candy-cane hook and the
+  decor — the silver star, bell rims, glossy baubles, both candy-cane hooks and the
   teardrop cap — like the campfire's LED catching polished surfaces. Each is
   a sharp desynced flash (never a steady dot), fades with the 💡 LIGHT toggle,
   and stays sub-bloom so the garland keeps the glow. `?noglint=1` opts out.
@@ -186,7 +187,7 @@ striped ornament (marbled swirl ≠ the product's diagonal stitching).
   ![help](screenshots/12-help-panel.png)
 
 - **Firelight glints** — warm catch-lights flashing on the star, bells, glossy
-  baubles and cane hook (day15 charm; captured with every flash pinned on)
+  baubles and both cane hooks (day15 charm; captured with every flash pinned on)
 
   ![glints](screenshots/13-glints-closeup.png)
 

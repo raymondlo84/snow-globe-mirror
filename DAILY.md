@@ -92,7 +92,7 @@ Make the demo better — ONE focused, verified improvement per run, with
   values.
 - Keep the **faithful product-replica look**: snowman + two children + firs +
   campfire inside the dome; frilled tiered tree base with gold garland,
-  teddy bear, bells, gift, star, candy cane, baubles.
+  teddy bear, bells, gift, star, candy canes (a pair), baubles.
 - **Day folders are immutable snapshots**; the `latest` symlink always points
   to the newest day.
 - **Full quality by default on every device** (bloom, shadows, full particle
@@ -101,7 +101,7 @@ Make the demo better — ONE focused, verified improvement per run, with
 - **Object model upgrades are locked in**: snowman (`assets/snowman.glb`),
   gift box (`assets/gift.glb`) and the teddy bear (`assets/teddy.glb`, with
   idle breathing/sway) are CC0 GLB models loaded via `loadModelGLB()` with
-  hand-built fallbacks — keep them. The candy cane + bell pair stay HAND-BUILT
+  hand-built fallbacks — keep them. The candy canes + bell pair stay HAND-BUILT
   (their GLB candidates failed the vision gates: floating silhouette at
   distance / single-bell read). Never re-swap any object to a model without
   passing the same two-distance vision gate.

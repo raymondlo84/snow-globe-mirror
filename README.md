@@ -120,6 +120,11 @@ and education.
   <kbd>Enter</kbd> activate the focused control. Activating a control no longer
   double-fires the globe shake, and <kbd>Space</kbd> now works on the native
   buttons too (the old global handler swallowed it).
+- **Screen-reader friendly**: the music box announces itself — a hidden
+  `role="status"` live region speaks each song as it starts or auto-advances
+  ("Now playing: Jingle Bells, song 1 of 8"), the blocked-audio state ("tap
+  anywhere to start the music"), and music-off. Turning MUSIC off also clears
+  the tracklist's playing highlight (it used to stay stuck on the last song).
 
 Real-product facts shown in the info panel: 7.75" H x 6.25" L x 6.25" W,
 60% resin / 30% water / 10% glass, handcrafted, 3 AA batteries,

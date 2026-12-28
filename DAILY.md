@@ -279,6 +279,14 @@ Make the demo better — ONE focused, verified improvement per run, with
   audio-clock gate as the garland pulse — no sound, no dance), kicked by
   musicPulse on each note. `setBellPhase(t)` pins the sway phase for
   deterministic captures (gallery shot 15).
+- `test_sr_announce.py` — day20 screen-reader announcement test (5 phases +
+  zero-error gate: fresh load → #sr-live exists role=status aria-live=polite,
+  empty at boot; trusted music-toggle click → announces "Now playing:
+  Jingle Bells, song 1 of 8" + tracklist row 0 highlighted; trusted '2' key →
+  song-2 announcement + highlight moves; trusted toggle off → "Music off" +
+  NO stale .playing rows (the stale-highlight fix) + pill hidden; trusted '5'
+  key with music OFF → announces song 5 DIRECTLY (the skipAutoPlay fix — no
+  stale song-1 announcement first)). All interactions use REAL trusted input.
 - `test_visibility_pause.py` — render-loop pause test (3 phases: live loop
   climbs; simulated hidden → frameCount frozen; visible → climbs again)
 - `test_context_loss.py` — WebGL context-loss test (3 phases: live loop;

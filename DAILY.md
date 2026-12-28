@@ -254,13 +254,15 @@ Make the demo better — ONE focused, verified improvement per run, with
 ## Verification harness (scripts/)
 
 - `verify_probe.py` — boot + state + music + shake check via CDP
-- `capture_gallery.py` — 14-shot feature gallery (screenshots/; shot 09 is a
+- `capture_gallery.py` — 15-shot feature gallery (screenshots/; shot 09 is a
   DOM clip close-up of the split LIGHT/MUSIC control bar; shot 11 is the
   boy-figure hero close-up — the product-photo hold pose; shot 12 is the
   help panel open, captured at a 760px-tall emulated viewport so every row
   fits without its scrollbar; shot 13 pins the glint flashes on; shot 14 is
   the keyboard-focus-ring DOM clip — trusted Tab, live-rect coords so it is
-  viewport-size robust)
+  viewport-size robust; shot 15 is the day19 jingle-bell close-up — music on
+  via trusted click, sway phase pinned via setBellPhase(1.122) for a
+  deterministic mid-sway frame)
 - `capture_boy.py` — single-shot boy close-up (un-clamps OrbitControls
   minDistance so the pose can be inspected up close; takes an output path +
   optional `cam` override)
@@ -268,6 +270,15 @@ Make the demo better — ONE focused, verified improvement per run, with
 - `test_music_pulse.py` — trusted-click music-reactive garland pulse test
   (3 phases: off → pulse 0; on → pulse oscillates with the notes; off again
   → pulse decays to 0)
+- `test_bell_sway.py` — day19 jingle-bell sway test (4 phases: fresh load →
+  music off, bellSway 0 + bells at exact rest rotation; trusted music-toggle
+  click → ctx running, bellSway rises >0.5 and bells.rotation.z swings
+  >0.004 rad over 3s of samples; toggle off → bellSway decays to 0 and the
+  bells return to EXACT rest (rz/rx === 0); zero errors). The sway is the
+  music-box charm: bells sway while the music ACTUALLY sounds (same
+  audio-clock gate as the garland pulse — no sound, no dance), kicked by
+  musicPulse on each note. `setBellPhase(t)` pins the sway phase for
+  deterministic captures (gallery shot 15).
 - `test_visibility_pause.py` — render-loop pause test (3 phases: live loop
   climbs; simulated hidden → frameCount frozen; visible → climbs again)
 - `test_context_loss.py` — WebGL context-loss test (3 phases: live loop;

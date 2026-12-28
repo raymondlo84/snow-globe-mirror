@@ -184,4 +184,30 @@ async def main():
         f.write(base64.b64decode(r14["data"]))
     print(f'14 focus ring (focused: {focused})')
 
+    # 15 jingle-bell sway (day19 charm) — music ON (trusted click on the
+    # toggle; the sway only exists while the music box actually sounds), then
+    # a close-up of the bell pair. The sway phase is PINNED via setBellPhase
+    # (1.122 s puts the slow sine near its peak — a visible ~3-5° tilt) so the
+    # capture is deterministic instead of a phase lottery; the hook is reset
+    # after the shot. The motion itself is proven numerically by
+    # scripts/test_bell_sway.py. minDistance lift + damping off so the
+    # close-up isn't clamped (same pattern as capture_boy.py).
+    rect = json.loads(await c.eval(
+        "JSON.stringify(document.getElementById('music-sw').getBoundingClientRect())"))
+    await click(c, int(rect['x'] + rect['width'] / 2), int(rect['y'] + rect['height'] / 2))
+    await c.drain(1.5)
+    await c.eval("window.__mirror.controls.minDistance = 0;"
+                 "window.__mirror.controls.enableDamping = false; 'ok'")
+    await cam(c, 0.77, 3.05, 4.35, 0.77, 2.95, 2.37)
+    await c.drain(1.0)
+    await c.eval("window.__mirror.setBellPhase(1.122); 'ok'")
+    await c.drain(0.6)
+    sway = await c.eval("window.__mirror.bellSway")
+    rz = await c.eval("window.__mirror.bells.rotation.z")
+    # a failed music click would silently capture resting bells — gate on it
+    assert sway and sway > 0.5, f"bell sway not active at capture (bellSway={sway})"
+    await c.screenshot(f'{SHOTS}/15-bells-jingle.png')
+    await c.eval("window.__mirror.setBellPhase(null); 'ok'")
+    print(f'15 bells jingle (bellSway={sway}, rz={rz})')
+
 asyncio.run(main())

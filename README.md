@@ -107,6 +107,13 @@ and education.
   teardrop cap — like the campfire's LED catching polished surfaces. Each is
   a sharp desynced flash (never a steady dot), fades with the 💡 LIGHT toggle,
   and stays sub-bloom so the garland keeps the glow. `?noglint=1` opts out.
+- **Jingle-bell sway**: the product's namesake moment — while the music box
+  actually sounds, the gold bell pair on the base front sways gently like
+  seated bells mid-jingle: a slow body sway plus a faster desynced ring
+  shimmer, kicked on every note onset and settling to exact rest when the
+  music stops (the same "no sound, no dance" gate as the garland pulse).
+  Transform-only — no new lights or glow, the bells keep their glints and
+  cast no shadows.
 - **Keyboard accessible**: every control — the 💡/🎵/✨ switches, the buttons,
   the song rows and the panel ✕ — is tab-reachable with a visible gold focus
   ring (`:focus-visible`, so pointer users never see it), and <kbd>Space</kbd>/
@@ -196,6 +203,12 @@ striped ornament (marbled swirl ≠ the product's diagonal stitching).
 
   ![focus](screenshots/14-focus-ring.png)
 
+- **Jingle-bell sway** — the gold bell pair gently sways while the music box
+  plays, kicked on every note (day19 charm; captured mid-sway with the phase
+  pinned — the motion itself is proven by `scripts/test_bell_sway.py`)
+
+  ![bells](screenshots/15-bells-jingle.png)
+
 ## Run
 
 ```bash
@@ -241,6 +254,7 @@ resetTweenActive, songs, auroraSky,
 auroraSkyUniforms, bearLoaded, glbStatus, musicPulse, frameCount,
 reducedMotion, contextLost, smokeLevel, smokeWisps, outdoorSnow, snowNight,
 glints, glintLevel, setGlintPeak(),
+bells, bellSway, setBellPhase(),
 composer, zoomPulse, wobble).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`
 `?night=0` (day mode; night is the default) `?aa=off` `?nosmoke=1`

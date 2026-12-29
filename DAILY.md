@@ -312,6 +312,21 @@ Make the demo better — ONE focused, verified improvement per run, with
   during a simulated hidden pause → pending survives, applies on resume
   (≥1 apply, no loss) with the loop climbing again; override cleared → canvas
   back to window size; zero errors). Reads `__mirror.resizePending/resizeApplies`.
+- `test_fir_snow.py` — day22 snow-dusted-fir fidelity test (4 phases: fresh
+  cache-busted load → the 4 interior firs exist as 12 vertex-colored cones,
+  all visible, and the day22 snow gradient is live — fir-cone tip vertex
+  color reads pale (linear r > 0.6; pre-day22 tip-only dusting gave ~0.48),
+  proving the code under test runs; default home-view capture → the fir band
+  behind the figures shows the firs reading (pale-pixel count >= 6000;
+  pre-fix ~5550 with firs invisible, day22 ~6600) and NOT blown out (mean
+  luminance <= 140 — albedo-only fix); LIGHT off → firs stay scene geometry
+  and the band darkens with the scene (pale drops); zero errors). Pairs with
+  `fir_band_probe.py` (the viewport-ratio pixel-band prober; run it with
+  `/usr/bin/python3 -I` — the venv PIL is broken). NOTE: `new-version.sh`
+  now auto-bumps the in-page `version: 'dayN'` marker to match the new day
+  folder (the version-gate tests derive the expectation from the `latest`
+  symlink), so a stale marker can no longer fail `test_sr_announce` /
+  `test_keyboard_a11y` on a version bump.
 - `test_shadow_throttle.py` — day14 throttled-shadow-map test (5 phases:
   autoUpdate===false + steady-state needsUpdate consumed; A/B draw calls prove
   the depth pass costs ~34 calls that throttling skips and reverting restores;

@@ -39,7 +39,9 @@ and education.
   product's black top hat w/ red band, carrot nose, red scarf w/ gold trim,
   stick arms, coal buttons — a girl in a red coat/hat (left), a boy in a blue
   jacket w/ Santa hat (right) cradling a small dark sack with both hands at
-  chest level (the product photo's pose), snow-dusted firs, and a small
+  chest level (the product photo's pose), snow-dusted firs (day22: heavier
+  snow dusting so the evergreens read behind the figures at the default
+  night view, matching the listing photo), and a small
   **campfire at the snowman's feet** (the LED source).
 - **Base**: tiered fir-tree silhouette with scalloped branch skirts, gold bead
   garland swags strung with COLORFUL twinkling fairy lights (gold, red,

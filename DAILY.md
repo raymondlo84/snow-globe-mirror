@@ -299,10 +299,19 @@ Make the demo better — ONE focused, verified improvement per run, with
   frame-rate bound — SwiftShader needs long drains (~25 s), don't tighten.
 - `test_snow_out.py` — outdoor snowfall test (5 phases: night → snowNight eases
   to 1 + points visible + uTime advancing; draw-call delta of exactly 1 when the
-  Points object is removed (objective render proof); day → snowNight 0 + pass
-  skipped; night again → recovers; `?nosnowout=1` → off from the start; zero
-  errors). Uses the counter-variable + drain pattern (the CDP bridge does not
-  resolve promise-returning evals).
+  Points object is removed (objective render proof — FROZEN measurement since
+  day21: pauseLoop + manual reset+render, because live-frame measurement drifts
+  ±1-3 calls when falling snowflake/dust sprites cross frustum boundaries
+  mid-window); day → snowNight 0 + pass skipped; night again → recovers;
+  `?nosnowout=1` → off from the start; zero errors). Uses the counter-variable
+  + drain pattern (the CDP bridge does not resolve promise-returning evals).
+- `test_resize_coalesce.py` — day21 resize-coalescing test (5 phases: fresh
+  load baseline; 50-event synthetic burst → ≤3 applies, not 50, pending
+  cleared; REAL viewport change via Emulation.setDeviceMetricsOverride →
+  canvas backing store + camera.aspect reach the exact end state; resize
+  during a simulated hidden pause → pending survives, applies on resume
+  (≥1 apply, no loss) with the loop climbing again; override cleared → canvas
+  back to window size; zero errors). Reads `__mirror.resizePending/resizeApplies`.
 - `test_shadow_throttle.py` — day14 throttled-shadow-map test (5 phases:
   autoUpdate===false + steady-state needsUpdate consumed; A/B draw calls prove
   the depth pass costs ~34 calls that throttling skips and reverting restores;

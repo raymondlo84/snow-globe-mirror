@@ -81,7 +81,15 @@ async def main():
     # ---- Phase 1: fresh load ------------------------------------------------
     s1 = await snap(c)
     print("phase1 fresh load:", s1)
-    check("version is day20", s1['ver'] == 'day20', s1['ver'])
+    # Expected version = the day folder `latest` points at (repo source of
+    # truth). Hardcoding it made this test fail on EVERY version bump
+    # (same lesson as test_keyboard_a11y). Derive it instead — realpath +
+    # basename (R1-N4) survives a relative symlink, an absolute symlink, or
+    # `latest` being a real directory (fail-loud with a clear got= then).
+    import os
+    expected_ver = os.path.basename(os.path.realpath(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'latest')))
+    check(f"version is {expected_ver}", s1['ver'] == expected_ver, s1['ver'])
     check("sr-live exists role=status aria-live=polite",
           s1['sr'] is not None and s1['srRole'] == 'status' and s1['srLive'] == 'polite',
           f"role={s1['srRole']} live={s1['srLive']}")

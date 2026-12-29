@@ -260,7 +260,8 @@ auroraSkyUniforms, bearLoaded, glbStatus, musicPulse, frameCount,
 reducedMotion, contextLost, smokeLevel, smokeWisps, outdoorSnow, snowNight,
 glints, glintLevel, setGlintPeak(),
 bells, bellSway, setBellPhase(),
-composer, zoomPulse, wobble).
+composer, zoomPulse, wobble,
+resizePending, resizeApplies).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`
 `?night=0` (day mode; night is the default) `?aa=off` `?nosmoke=1`
 `?nosnowout=1` `?noglint=1`
@@ -274,7 +275,12 @@ hidden (`visibilitychange` → `cancelAnimationFrame`, zero GPU work) and
 resumes cleanly when you come back (the clock delta is flushed, so no
 frame-time spike). The music box is unaffected — every note is
 pre-scheduled on the audio clock, so it keeps playing while the tab is in
-the background, exactly like the real globe.
+the background, exactly like the real globe. **Window resizes are
+coalesced** (day21): a resize event only raises a flag and the render loop
+applies at most ONE buffer/target reallocation per frame, so dragging the
+window (or a phone URL-bar show/hide burst) no longer stutters — the
+end-state is identical, and a resize during a pause is applied on resume
+before the first rendered frame.
 
 **Throttled shadow map (day14):** the 1024² PCFSoft depth pass re-renders
 only when a shadow caster's geometry actually changes — at boot, when a CC0

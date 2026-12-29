@@ -112,9 +112,11 @@ async def main():
     print("Phase 1: fresh load + ARIA DOM")
     # Expected version = the day folder `latest` points at (repo source of
     # truth). Hardcoding it here made this test fail on EVERY version bump —
-    # derive it instead.
+    # derive it instead (realpath + basename, R1-N4: survives relative AND
+    # absolute symlinks; a real-dir `latest` fails loud with a clear got=).
     import os
-    expected_ver = os.readlink(os.path.join(os.path.dirname(__file__), '..', 'latest'))
+    expected_ver = os.path.basename(os.path.realpath(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'latest')))
     check(f"version is {expected_ver}", dom['ver'] == expected_ver, dom['ver'])
     check("LIGHT switch role=switch tabindex=0 aria-checked",
           dom['light']['role'] == 'switch' and dom['light']['tabindex'] == '0'

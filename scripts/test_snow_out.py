@@ -75,12 +75,39 @@ async def main():
     await c.drain(2.0)
     r1b = await probe(c)
     ok_time = r1b['uTime'] > t0          # uTime advances => snow animates
-    before = r1b['calls']
+    # R21 (day21 harness fix): the A/B measurement is FROZEN. Live-frame
+    # measurement drifts ±1-3 calls because falling snowflake sprites and
+    # rising dust motes cross frustum boundaries mid-window (observed:
+    # calls 352->351, tris -2 = one sprite culled, with IDENTICAL visible
+    # object counts — pure culling, not a state change; this is what made
+    # the delta-1 assertion flake under load). Freeze the loop (the proven
+    # frozen_ab_smoke.py pattern), then manual reset+render gives the exact
+    # per-frame count with the sim pinned: no sprite can move between the
+    # two reads, so the delta is exactly the Points object's 1 call.
+    await c.eval("window.__mirror.pauseLoop(); 'ok'")
+    await c.drain(0.5)
+    # R1-N2: the frozen render needs the composer (full-quality path); fail
+    # loud with a clear message instead of a mid-test TypeError if a future
+    # URL/param change ever lands this test on the no-composer path.
+    has_comp = await c.eval("!!window.__mirror.composer")
+    if not has_comp:
+        print("FAIL: no composer — frozen phase-2 measurement needs the full path (no ?lite)")
+        await c.eval("window.__mirror.resumeLoop(); 'ok'")
+        await c.send("Target.closeTarget", {"targetId": tid}, sess=None)
+        await c.close()
+        return 1
+    await c.eval("window.__mirror.renderer.info.reset();"
+                 "window.__mirror.composer.render(); 'ok'")
+    await c.drain(0.3)
+    before = (await probe(c))['calls']
     await c.eval("window.__mirror.scene.remove(window.__mirror.outdoorSnow.points); 'ok'")
-    await c.drain(2.0)
+    await c.eval("window.__mirror.renderer.info.reset();"
+                 "window.__mirror.composer.render(); 'ok'")
+    await c.drain(0.3)
     after = (await probe(c))['calls']
     await c.eval("window.__mirror.scene.add(window.__mirror.outdoorSnow.points); 'ok'")
-    print("phase2 (draw-call delta):", {"before": before, "after": after},
+    await c.eval("window.__mirror.resumeLoop(); 'ok'")
+    print("phase2 (draw-call delta, frozen):", {"before": before, "after": after},
           "uTime advancing:", ok_time)
     ok2 = before - after == 1 and ok_time
 

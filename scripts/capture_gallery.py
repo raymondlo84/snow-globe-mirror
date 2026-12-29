@@ -123,6 +123,16 @@ async def main():
                  {"width": 780, "height": 760, "deviceScaleFactor": 1, "mobile": False})
     try:
         await c.drain(0.8)
+        # day21 (R1-N5): resizes are coalesced into the render loop now —
+        # assert the canvas actually reached the overridden size before the
+        # shot, so a slow SwiftShader frame can never capture a stale-size
+        # canvas (the DOM rect above is layout-sync and was never at risk).
+        for _ in range(10):
+            cw = await c.eval("window.__mirror.renderer.domElement.width")
+            if cw == 780:
+                break
+            await c.drain(0.5)
+        assert cw == 780, f"canvas width {cw} != 780 after metrics override"
         rect = json.loads(await c.eval(
             "JSON.stringify(document.getElementById('btn-help').getBoundingClientRect())"))
         await click(c, int(rect['x'] + rect['width'] / 2), int(rect['y'] + rect['height'] / 2))

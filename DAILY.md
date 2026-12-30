@@ -378,5 +378,14 @@ Make the demo better — ONE focused, verified improvement per run, with
   emulation → same; Spin opt-in under RM then absorbed OS flip (manual choice
   stands, flag consumed); shake under RM → calm swirl 0.45, zero zoom-pulse,
   zero wobble; emulation cleared → normal shake restored)
-- `make_gallery_sheet.py` — labeled contact sheet of the gallery for
-  one-pass vision triage
+- `test_arrow_orbit.py` — day23 arrow-key camera-orbit test (7 phases +
+  zero-error gate over every probe: trusted ArrowLeft ×3 rotates theta exactly
+  −3×ARROW_ORBIT with radius/phi unchanged and no shake; ArrowRight ×3 returns
+  home; ArrowUp raises the camera and ArrowDown ×40 clamps phi at exactly
+  controls.maxPolarAngle (1.52 — the camera can never go under the table); an
+  in-flight reset glide is cancelled by an arrow key; the help panel keeps the
+  arrows for scrolling while focus is inside it (theta must not move) and
+  Escape restores orbiting; the help panel documents the keys). QA rig disables
+  autoRotate + damping via eval (test_reset_view pattern) — shipped defaults
+  untouched.
+- `make_gallery_sheet.py` — labeled contact sheet of the gallery for one-pass vision triage

@@ -93,9 +93,9 @@ and education.
   the globe or scrolling mid-glide cancels it. The hint pill sits above the
   control bar (its own row), so every button is always visible.
 - **Help panel**: press `?` (or click ❓ **Help**) for an in-page list of every
-  control and shortcut — drag/scroll/tap, the L/M/N/H/R keys, 1–8 song jumps —
-  with a phone-note and the `?lite=1` battery-saver tip. `Esc` closes any open
-  panel. The desktop hint pill points at it ("… · ? for help").
+  control and shortcut — drag/scroll/tap, the arrow-key orbit, the L/M/N/H/R
+  keys, 1–8 song jumps — with a phone-note and the `?lite=1` battery-saver tip.
+  `Esc` closes any open panel. The desktop hint pill points at it ("… · ? for help").
 - **Campfire smoke**: soft warm-grey wisps rise, sway, expand and dissolve above
   the flames while the light is on — normal-blended (they never glow like fire),
   fading smoothly with the 💡 LIGHT toggle. `?nosmoke=1` opts them out.
@@ -121,7 +121,10 @@ and education.
   ring (`:focus-visible`, so pointer users never see it), and <kbd>Space</kbd>/
   <kbd>Enter</kbd> activate the focused control. Activating a control no longer
   double-fires the globe shake, and <kbd>Space</kbd> now works on the native
-  buttons too (the old global handler swallowed it).
+  buttons too (the old global handler swallowed it). <kbd>←</kbd><kbd>→</kbd>
+  <kbd>↑</kbd><kbd>↓</kbd> orbit the globe around its center (day23 — the
+  camera was pointer-only before; holding a key sweeps smoothly, and an open
+  panel keeps the arrows for scrolling).
 - **Screen-reader friendly**: the music box announces itself — a hidden
   `role="status"` live region speaks each song as it starts or auto-advances
   ("Now playing: Jingle Bells, song 1 of 8"), the blocked-audio state ("tap

@@ -284,6 +284,9 @@ resizePending, resizeApplies).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`
 `?night=0` (day mode; night is the default) `?aa=off` `?nosmoke=1`
 `?nosnowout=1` `?noglint=1` `?nofrost=1`
+Error-banner globals (day25): `window.__errs` (first 12 messages),
+`window.__errCount` (true total), `window.__errRepaint()` (re-render with
+the suppressed-count line).
 Full quality (bloom, shadows, full particle counts) is the **default on every
 device**. `?lite=1` opts into the battery/performance lite path (fewer
 particles, no bloom/shadows); `?full=1` / `?hq=1` are legacy aliases that
@@ -318,6 +321,18 @@ each render, so arming is idempotent.
 (mobile background pressure, GPU/driver reset), the scene pauses with an
 honest on-page notice instead of freezing silently, and resumes cleanly —
 with a boot-fade re-entry — when the context is restored.
+
+**Degenerate-state guards (day25):** a transient 0×0/NaN viewport (embedded
+webview mid-layout, hidden prerender, orientation glitch) can never poison
+the render — the resize path keeps the last good canvas size and retries
+until a real size arrives, and a page that boots on such a viewport clamps
+to a finite 1×1 and re-arms (a size change missed while the loop was paused
+— bfcache restore, rotation in the background — is caught on resume). The
+error banner is storm-capped too: since the render loop re-arms before
+anything else, a per-frame throw would otherwise mean unbounded error
+storage plus a full banner rebuild per frame; now the first 12 messages
+show immediately, the rest collapse into a "… N more error(s) suppressed"
+line, and `window.__errCount` keeps the true total.
 
 **Accessibility — reduced motion:** the demo honors the OS "reduce motion"
 setting (`prefers-reduced-motion`). With it on, the globe does not

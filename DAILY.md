@@ -57,6 +57,14 @@ Make the demo better — ONE focused, verified improvement per run, with
       is what the gallery framing AND shot 09's fixed clip are calibrated for.
       The environment default is an unreliable 1280×713 — without the flag the
       close-up shots come out zoomed-out and shot 09 clips empty scene.
+      **Stale-port trap:** if ANOTHER process already holds :9333 (e.g. a
+      verification Chrome left over from the 8am hogwarts job, launched with
+      `--window-size=1280,800` and a different user-data-dir), the curl SUCCEEDS
+      and you silently test the wrong viewport — `test_fir_snow` prints a
+      viewport-size warning and FAILs phase 2 on it. Fix: find the listener
+      (`ss -ltnp | grep 9333`), confirm its PGID differs from yours
+      (`ps -o pgid= -p $$`), `kill -9 -<PGID>` (group kill, never a pattern
+      scan), then start the pinned instance above.
    d. `python3 scripts/verify_probe.py` — must print `booted: True`,
       `errs: []`, 8 songs, no CDP exceptions.
    e. If music/switch behavior changed: `python3 scripts/test_audio_gestures.py`
@@ -410,3 +418,16 @@ Make the demo better — ONE focused, verified improvement per run, with
   `?nofrost=1` → off from the start). QA uses setFrostPeak via eval — the
   shimmer itself is pure f(time), ff-safe like the glints.
 - `make_gallery_sheet.py` — labeled contact sheet of the gallery for one-pass vision triage
+- `test_robust_guards.py` — day25 degenerate-state guards test (5 phases + zero-error
+  gates: runtime degenerate viewport — innerWidth/innerHeight overridden to 0 via
+  saved-and-restored descriptors (NEVER `delete` — the own accessor is gone for good),
+  dispatch resize → applies FROZEN + pending stays true + aspect/canvas UNCHANGED, then
+  restore → exact end state; silent size change DURING a pause (no resize event — the
+  bfcache/rotation case) → resumeLoop re-arms and the missed resize applies on resume;
+  degenerate BOOT via addScriptToEvaluateOnNewDocument → module still signs in, aspect
+  === 1 (finite, never NaN), canvas >= 1px, retry armed, then script removed + reload →
+  normal boot; error storm → one error paints immediately (counted/stored/no suppressed
+  line), 200 more in one eval → __errCount exact (201), __errs capped at 12, suppressed
+  line correct (189), banner DOM bounded, render loop still climbing, zero non-synthetic
+  errors). Tab close in finally — a mid-test exception can never leak a target holding
+  the viewport override on the shared :9333 Chrome.

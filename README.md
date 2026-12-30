@@ -109,6 +109,12 @@ and education.
   teardrop cap — like the campfire's LED catching polished surfaces. Each is
   a sharp desynced flash (never a steady dot), fades with the 💡 LIGHT toggle,
   and stays sub-bloom so the garland keeps the glow. `?noglint=1` opts out.
+- **Dome frost sparkles**: tiny cool ice-crystal twinkles scattered on the
+  glass dome itself (day24) — the counterpoint to the warm base-decor glints:
+  6-way pale-blue ice spikes that breathe slowly (a soft shimmer floor, never
+  a blink), catch the campfire's LED through the glass, and ride the dome when
+  you shake it. They fade with the 💡 LIGHT toggle and stay sub-bloom so the
+  garland keeps the glow. `?nofrost=1` opts out.
 - **Jingle-bell sway**: the product's namesake moment — while the music box
   actually sounds, the gold bell pair on the base front sways gently like
   seated bells mid-jingle: a slow body sway plus a faster desynced ring
@@ -219,6 +225,13 @@ striped ornament (marbled swirl ≠ the product's diagonal stitching).
 
   ![bells](screenshots/15-bells-jingle.png)
 
+- **Dome frost sparkles** — cool ice-crystal twinkles breathing on the glass
+  dome, catching the campfire's LED through the glass (day24 charm; captured
+  at a natural mid-distance framing — the behavior is proven by
+  `scripts/test_frost.py`)
+
+  ![frost](screenshots/16-frost-dome.png)
+
 ## Run
 
 ```bash
@@ -264,12 +277,13 @@ resetTweenActive, songs, auroraSky,
 auroraSkyUniforms, bearLoaded, glbStatus, musicPulse, frameCount,
 reducedMotion, contextLost, smokeLevel, smokeWisps, outdoorSnow, snowNight,
 glints, glintLevel, setGlintPeak(),
+frost, frostLevel, setFrostPeak(),
 bells, bellSway, setBellPhase(),
 composer, zoomPulse, wobble,
 resizePending, resizeApplies).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`
 `?night=0` (day mode; night is the default) `?aa=off` `?nosmoke=1`
-`?nosnowout=1` `?noglint=1`
+`?nosnowout=1` `?noglint=1` `?nofrost=1`
 Full quality (bloom, shadows, full particle counts) is the **default on every
 device**. `?lite=1` opts into the battery/performance lite path (fewer
 particles, no bloom/shadows); `?full=1` / `?hq=1` are legacy aliases that

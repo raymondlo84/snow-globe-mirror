@@ -220,4 +220,26 @@ async def main():
     await c.eval("window.__mirror.setBellPhase(null); 'ok'")
     print(f'15 bells jingle (bellSway={sway}, rz={rz})')
 
+    # 16 dome frost (day24 charm) — NATURAL mid-distance framing of the dome
+    # glass (the user's view; the shimmer is always on because of the 0.30
+    # floor — no peak pin, which would be the artificial all-26-at-max worst
+    # case the visual gate documented as a residual). Camera ~8.3 u from the
+    # target (outside the 6.5 minDistance clamp, and shot 15 already lifted it
+    # to 0), looking across the upper glass where the frost band lives. The
+    # behavior itself is proven numerically by scripts/test_frost.py.
+    await cam(c, 2.4, 6.6, 8.2, 0, 5.2, 0.4)
+    await c.drain(2.0)
+    # Bounded poll instead of a single read: frostLevel eases at dt*2.2 with
+    # dt clamped 0.05 (~20 frames to converge), and extreme SwiftShader load
+    # could leave a single read below 0.9 (the test_snow_out day15/16 lesson).
+    frostOp = 0.0
+    for _ in range(12):
+        frostOp = await c.eval("window.__mirror.frostLevel") or 0.0
+        if frostOp > 0.9:
+            break
+        await c.drain(0.5)
+    assert frostOp > 0.9, f"frost not lit at capture (frostLevel={frostOp})"
+    await c.screenshot(f'{SHOTS}/16-frost-dome.png')
+    print(f'16 frost dome (frostLevel={frostOp})')
+
 asyncio.run(main())

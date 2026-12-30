@@ -108,19 +108,46 @@ async def run_phases(c, tid):
     ok1 = (r1['cones'] >= 12 and r1['visible'] == r1['cones']
            and r1['maxTipR'] > 0.6 and r1['errs'] == 0)
 
-    # Phase 2: default home view — firs read in the fir band, not blown out
+    # Phase 2: default home view — firs read in the fir band, not blown out.
+    # ROBUST MEASUREMENT (day24 harness fix, two rounds): the band's pale count
+    # carries ±500-640 sd of fire-flicker/snowfall-phase variance even with
+    # IDENTICAL code — measured across 12 captures on day24 (6 frost / 6
+    # nofrost, same load, 1.5 s drains): frost arm mean 6656 sd 635, nofrost
+    # arm mean 6581 sd 420; the nofrost arm alone dipped to 5959 < 6000, and a
+    # mean-of-3 still false-failed once (5888, a globally dark load at
+    # mean_lum 96.8 vs the usual 100+). So: MEAN of 6 captures at 2.0 s drains
+    # (sd shrinks ~√6 → ~1% false-fail; wider spacing decorrelates any
+    # slow-drifting component). The 6000 threshold is UNCHANGED (day22
+    # calibration, pre-fix baseline ~5550 still fails by a wide margin), and
+    # phase 1's structural tip-color check (the actual day22 fix) catches a
+    # gradient revert 100% of the time regardless — this band is the secondary
+    # "reads at a glance" confirmation. mean_lum <= 140 (blowout guard, 38+
+    # units of margin) is checked on EVERY capture. Same hardening class as
+    # day21's frozen test_snow_out measurement.
     await c.eval("window.__mirror.controls.autoRotate = false; 'ok'")
     await c.drain(2.5)
-    await c.screenshot(SHOT)
-    s2 = band_stats(SHOT)
-    print("phase2 (home view band):", s2)
+    caps = []
+    for i in range(6):
+        await c.screenshot(f'{SHOT}.{i}')
+        caps.append(band_stats(f'{SHOT}.{i}'))
+        await c.drain(2.0)
+    s2 = {'size': caps[0]['size'],
+          'pale': round(sum(c['pale'] for c in caps) / len(caps)),
+          'greenish': min(c['greenish'] for c in caps),
+          'mean_lum': max(c['mean_lum'] for c in caps),
+          'caps': caps}
+    print("phase2 (home view band, mean of 6):",
+          {k: s2[k] for k in ('size', 'pale', 'greenish', 'mean_lum')},
+          "captures:", [c['pale'] for c in caps])
     # The 780x493 pin comes from the DAILY.md launch command
     # (--window-size=780,580); a mismatch means the viewport drifted, so
     # say so explicitly instead of failing on an opaque count (R1-N).
-    if s2['size'] != '780x493':
+    if any(c['size'] != '780x493' for c in caps):
         print(f"  viewport is {s2['size']}, expected 780x493 — check the "
               f"Chrome --window-size pin (DAILY.md step 4c)")
-    ok2 = (s2['size'] == '780x493' and s2['pale'] >= 6000 and s2['mean_lum'] <= 140)
+    ok2 = (s2['size'] == '780x493' and s2['pale'] >= 6000
+           and all(c['size'] == '780x493' and c['mean_lum'] <= 140
+                   for c in caps))
 
     # Phase 3: LIGHT off — firs remain geometry, band darkens with the scene.
     # The strict `<` is safe with margin: measured 6632 -> 1470 and

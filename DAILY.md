@@ -254,7 +254,7 @@ Make the demo better — ONE focused, verified improvement per run, with
 ## Verification harness (scripts/)
 
 - `verify_probe.py` — boot + state + music + shake check via CDP
-- `capture_gallery.py` — 15-shot feature gallery (screenshots/; shot 09 is a
+- `capture_gallery.py` — 16-shot feature gallery (screenshots/; shot 09 is a
   DOM clip close-up of the split LIGHT/MUSIC control bar; shot 11 is the
   boy-figure hero close-up — the product-photo hold pose; shot 12 is the
   help panel open, captured at a 760px-tall emulated viewport so every row
@@ -262,7 +262,8 @@ Make the demo better — ONE focused, verified improvement per run, with
   the keyboard-focus-ring DOM clip — trusted Tab, live-rect coords so it is
   viewport-size robust; shot 15 is the day19 jingle-bell close-up — music on
   via trusted click, sway phase pinned via setBellPhase(1.122) for a
-  deterministic mid-sway frame)
+  deterministic mid-sway frame; shot 16 is the day24 dome-frost mid-distance
+  natural framing — frostLevel asserted > 0.9 before the shot)
 - `capture_boy.py` — single-shot boy close-up (un-clamps OrbitControls
   minDistance so the pose can be inspected up close; takes an output path +
   optional `cam` override)
@@ -322,7 +323,16 @@ Make the demo better — ONE focused, verified improvement per run, with
   luminance <= 140 — albedo-only fix); LIGHT off → firs stay scene geometry
   and the band darkens with the scene (pale drops); zero errors). Pairs with
   `fir_band_probe.py` (the viewport-ratio pixel-band prober; run it with
-  `/usr/bin/python3 -I` — the venv PIL is broken). NOTE: `new-version.sh`
+  `/usr/bin/python3 -I` — the venv PIL is broken). day24 HARNESS FIX: the
+  band's pale count carries ±500-640 sd of fire-flicker/snowfall-phase
+  variance even with identical code (measured: 18 captures, min 5391 / max
+  7356; a single-capture gate false-failed ~1 run in 5, and even a mean-of-3
+  once — 5888 on a globally dark load); phase 2 now takes the MEAN of 6
+  captures at 2.0 s drains (sd shrinks ~√6 → ~0.3% false-fail; threshold
+  6000 unchanged, mean_lum checked on every capture) — same hardening class
+  as day21's frozen test_snow_out measurement. The deterministic structural
+  phase-1 tip-color check remains the primary day22-regression gate. NOTE:
+  `new-version.sh`
   now auto-bumps the in-page `version: 'dayN'` marker to match the new day
   folder (the version-gate tests derive the expectation from the `latest`
   symlink), so a stale marker can no longer fail `test_sr_announce` /
@@ -388,4 +398,15 @@ Make the demo better — ONE focused, verified improvement per run, with
   Escape restores orbiting; the help panel documents the keys). QA rig disables
   autoRotate + damping via eval (test_reset_view pattern) — shipped defaults
   untouched.
+- `test_frost.py` — day24 dome-frost sparkle test (5 phases + zero-error gate
+  over every probe: light on + frostPeak pinned → frostLevel eases to 1, all
+  26 sprites visible/opaque, and the structural triple holds — every sprite is
+  a domeGroup child (rides the shake wobble), ON the glass sphere (world
+  distance from the dome center in tolerance), and inside the y 4.10-7.40
+  visible band; LIGHT off → frostLevel 0 + hidden; light on again → recovers;
+  natural shimmer (peak off) → the sin^6 swell fires (≥2/8 samples maxOp >
+  0.25), the 0.30 floor keeps every sprite breathing (global min > 0.08 —
+  frost never blinks off), and the swell varies (max−min > 0.10);
+  `?nofrost=1` → off from the start). QA uses setFrostPeak via eval — the
+  shimmer itself is pure f(time), ff-safe like the glints.
 - `make_gallery_sheet.py` — labeled contact sheet of the gallery for one-pass vision triage

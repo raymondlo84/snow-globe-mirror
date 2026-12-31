@@ -74,7 +74,11 @@ and education.
   twinkles (scale + bead glow) and they decay between notes, so the tree
   visibly plays the melody. The pulse is gated on the audio context actually
   running (no sound, no dance) and never touches the tuned light palette.
-  The cycle:
+  The whole music box rides one **audio clock** (day27): the now-playing
+  progress bar and the song-cycle advance follow `ctx.currentTime`, so a
+  suspended context (iOS call, audio-focus loss) freezes the bar and waits
+  out the block instead of crawling over silence or silently skipping the
+  rest of a song. The cycle:
   1. Jingle Bells  2. We Wish You A Merry Christmas  3. Silent Night
   4. Deck The Halls  5. Joy To The World  6. The First Noel
   7. Hark! The Herald Angels Sing  8. Oh Christmas Tree

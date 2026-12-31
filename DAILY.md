@@ -305,6 +305,33 @@ Make the demo better — ONE focused, verified improvement per run, with
   must be normalized PER FRAME — the window delta accumulates ~0.02
   rad/frame × ~20 frames ≈ 0.4 rad, so a raw-window filter (|d| < 0.2)
   discards nearly the whole population (measured 20/3800 survivors).
+- `test_music_clock.py` — day27 audio-clock honesty test (trusted clicks +
+  key; 7 phases: fresh load → music off, ctx none, bar hidden; trusted
+  music-toggle click → ctx running, bar ADVANCES while running (sampled
+  ~2 s apart); `ctx.suspend()` → bar FREEZES exactly across a 3 s wall-clock
+  wait AND `ctx.currentTime` is truly frozen (proves a real suspension, not
+  a stalled bar) + pulse decays to ~0; `ctx.resume()` → bar advances again
+  from the frozen point, same songIndex; CYCLE-GATE PROOF: trusted '8' key →
+  song 8, suspend + rewind `audioStart` so the audio position is past the
+  song's end while blocked, wait for the cycle timer's natural fire (~17.8 s)
+  → songIndex must NOT advance (the old wall-clock timer silently skipped the
+  song) + re-arm loop stays tracked (`timers` small, no leak); resume → gate
+  advances 7→0 within ~1.5 s; music off → playing false, pill hidden,
+  `timers.length === 0` (re-arm loop killable); zero errors). The `audioStart`
+  rewind is a controlled fast-forward of the AUDIO position only (note
+  schedule untouched) — it exercises the gate's pos branch without an 18 s
+  natural wait per assertion. Phase 5b additionally proves the `pos < t`
+  WAIT branch with the ctx RUNNING (audioStart shifted +10 s into the future
+  so the natural ~18.6 s fire lands mid-song: songIndex must stay, and
+  0 < audioPos < totalDur at the sample). NOTE (deferred, pre-existing —
+  day27 does not make it worse, both R1 reviewers confirmed):
+  musicClickAction's resume branch checks `ctx.state === 'suspended'`
+  exactly, so an iOS `'interrupted'` context (call / audio focus) falls
+  through to toggling music OFF, and there is no ctx `statechange`
+  listener — after an interruption ends, the switch's pending class / hint
+  text can stay stale until the next interaction (the day27 cycle gate and
+  the bar self-heal within 500 ms / one frame regardless). A future music-UX
+  run may want to handle `'interrupted'` + `statechange` there.
 - `test_sr_announce.py` — day20 screen-reader announcement test (5 phases +
   zero-error gate: fresh load → #sr-live exists role=status aria-live=polite,
   empty at boot; trusted music-toggle click → announces "Now playing:

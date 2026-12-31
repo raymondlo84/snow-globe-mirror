@@ -288,6 +288,23 @@ Make the demo better — ONE focused, verified improvement per run, with
   audio-clock gate as the garland pulse — no sound, no dance), kicked by
   musicPulse on each note. `setBellPhase(t)` pins the sway phase for
   deterministic captures (gallery shot 15).
+- `test_music_swirl.py` — day26 music-reactive swirl test (trusted clicks;
+  phases: fresh load → music off, musicSwirl/glitterKick 0 + glitterBright
+  === 0.85 EXACT; trusted music-toggle click → ctx running, musicSwirl
+  eases to ≥0.98 (poll — the sim clock crawls under SwiftShader), ORBIT
+  PROOF via the median per-frame glitter angle delta measured in an OFF
+  window BEFORE and an OFF window AFTER the ON window: the population
+  drifts faster over time (differential rotation — respawns enter at the
+  dome top, small radius → fast omega), so the lift ratio uses the
+  GEOMETRIC MEAN of the two OFF medians as the age-matched baseline
+  (measured 1.368 vs the 1+0.35 theoretical 1.34); glitterKick oscillates
+  with the notes (max >0.03, spread >0.005) and glitterBright stays in
+  [0.85, 1.071] — the sub-bloom cap (0.85 + 1×0.22 < the 1.25 threshold);
+  toggle off → musicSwirl decays to EXACT 0, kick 0, bright === 0.85
+  EXACT; zero errors). MEASUREMENT PITFALL (learned here): the angle delta
+  must be normalized PER FRAME — the window delta accumulates ~0.02
+  rad/frame × ~20 frames ≈ 0.4 rad, so a raw-window filter (|d| < 0.2)
+  discards nearly the whole population (measured 20/3800 survivors).
 - `test_sr_announce.py` — day20 screen-reader announcement test (5 phases +
   zero-error gate: fresh load → #sr-live exists role=status aria-live=polite,
   empty at boot; trusted music-toggle click → announces "Now playing:

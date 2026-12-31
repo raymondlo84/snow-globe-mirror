@@ -87,7 +87,12 @@ and education.
   if a browser ever suspends it, the toggle shows a pulsing "tap for music"
   state instead of pretending to play).
 - **Swirling glitter**: continuous swirl (differential rotation like a real water
-  globe); tap/click the globe (or press Space) for a shake vortex burst.
+  globe); tap/click the globe (or press Space) for a shake vortex burst. And the
+  swirl **listens to the music box** (day26): while the 8-song cycle actually
+  sounds, the glitter orbits ~35% faster and shimmers on every note onset —
+  brightness + point-size swell gated on the audio clock ("no sound, no dance",
+  the same grammar as the garland pulse and bell sway), sub-bloom so the
+  garland keeps the glow, and an exact rest state the instant the music stops.
 - **Reset view**: orbit/zoom anywhere you like — the 🎯 **Reset** button (or the
   `r` key) glides the camera back to the opening framing over ~0.7 s; grabbing
   the globe or scrolling mid-glide cancels it. The hint pill sits above the
@@ -279,6 +284,7 @@ reducedMotion, contextLost, smokeLevel, smokeWisps, outdoorSnow, snowNight,
 glints, glintLevel, setGlintPeak(),
 frost, frostLevel, setFrostPeak(),
 bells, bellSway, setBellPhase(),
+musicSwirl, glitterKick, glitterBright,
 composer, zoomPulse, wobble,
 resizePending, resizeApplies).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`

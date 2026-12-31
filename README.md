@@ -89,7 +89,13 @@ and education.
   💡 LIGHT (default ON, instant) and 🎵 MUSIC (default OFF; flipping it on is
   a click gesture, so audio starts immediately with no autoplay fight — and
   if a browser ever suspends it, the toggle shows a pulsing "tap for music"
-  state instead of pretending to play).
+  state instead of pretending to play). The music switch stays honest through
+  an iOS call or audio-focus loss (day28): the context's WebKit `'interrupted'`
+  state counts as blocked everywhere (a tap on the switch RESUMES instead of
+  killing the music box, and the cycle gate waits it out), and a `statechange`
+  listener re-syncs the pending state, label and hint the moment the context
+  state changes — even with no interaction, e.g. when a call ends and audio
+  frees up on its own.
 - **Swirling glitter**: continuous swirl (differential rotation like a real water
   globe); tap/click the globe (or press Space) for a shake vortex burst. And the
   swirl **listens to the music box** (day26): while the 8-song cycle actually

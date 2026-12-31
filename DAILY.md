@@ -323,15 +323,40 @@ Make the demo better — ONE focused, verified improvement per run, with
   natural wait per assertion. Phase 5b additionally proves the `pos < t`
   WAIT branch with the ctx RUNNING (audioStart shifted +10 s into the future
   so the natural ~18.6 s fire lands mid-song: songIndex must stay, and
-  0 < audioPos < totalDur at the sample). NOTE (deferred, pre-existing —
-  day27 does not make it worse, both R1 reviewers confirmed):
-  musicClickAction's resume branch checks `ctx.state === 'suspended'`
-  exactly, so an iOS `'interrupted'` context (call / audio focus) falls
-  through to toggling music OFF, and there is no ctx `statechange`
-  listener — after an interruption ends, the switch's pending class / hint
-  text can stay stale until the next interaction (the day27 cycle gate and
-  the bar self-heal within 500 ms / one frame regardless). A future music-UX
-  run may want to handle `'interrupted'` + `statechange` there.
+  0 < audioPos < totalDur at the sample). NOTE (resolved by day28 — the
+  iOS `'interrupted'`-state fallthrough + missing `statechange` listener
+  documented here were the day28 improvement; see test_music_interrupt.py):
+  musicClickAction's resume branch used to check `ctx.state === 'suspended'`
+  exactly, so an iOS `'interrupted'` context (call / audio focus) fell
+  through to toggling music OFF, and there was no ctx `statechange`
+  listener — after an interruption ended, the switch's pending class / hint
+  text could stay stale until the next interaction. day28 handles both
+  (`'interrupted'` joins `'suspended'` in the resume branch + playSong's
+  resume attempt; a `statechange` listener in ensureCtx() re-syncs
+  syncSwitchUI + updateHint on every gesture-less transition).
+- `test_music_interrupt.py` — day28 iOS-interruption honesty test (6 phases +
+  zero-error gates, ALL trusted CDP input except the documented suspensions):
+  fresh load → music off, no pending; trusted toggle click → ctx running,
+  song 1, switch ON not pending; `ctx.suspend()` with NO click → the
+  statechange listener (day28) flips the chrome by itself within a bounded
+  poll — pending class + "🎵 tap for music" label + "tap anywhere" hint,
+  aria-checked stays true (pre-day28 nothing listened, chrome went stale);
+  `ctx.resume()` → pending cleared, label/hint restored, no click; phase 5
+  (the core fix): Chrome has no real 'interrupted' state (WebKit-only), so
+  the test shadows the instance `state` getter with a configurable own
+  property returning 'interrupted' (the real context keeps running — same
+  simulation class as test_music_clock's audioStart rewind) plus a resume()
+  call-count spy; trusted '3' key first (songIndex 2, so the
+  songIndex-unchanged assertion is meaningful), then a trusted switch click
+  must take the RESUME branch: resumeCalls ≥ 1, #sr-live becomes "Music on —
+  tap anywhere to start the music" (only reachable via the resume branch's
+  musicAnnounce(); the pre-day28 fallthrough announced 'Music off' and
+  killed the song), musicOn/playing stay true, song stays, notes stay
+  scheduled; the shadow is deleted and the readback asserts the prototype
+  getter is restored (own:false, state 'running'); music off → everything
+  cleared, no stale pending, timers 0). The shadow/restore is standard JS
+  semantics (`state` lives on BaseAudioContext.prototype; deleting the
+  configurable own getter restores the chain).
 - `test_sr_announce.py` — day20 screen-reader announcement test (5 phases +
   zero-error gate: fresh load → #sr-live exists role=status aria-live=polite,
   empty at boot; trusted music-toggle click → announces "Now playing:

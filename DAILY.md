@@ -37,6 +37,28 @@ Make the demo better — ONE focused, verified improvement per run, with
    > shape/size/placement attempts — removed cleanly per the skill's "cannot
    > read after 2–3 attempts → remove, don't ship" rule. Charm belongs on the
    > globe / base / decorations (the prominent, well-lit areas), NOT the sky.
+
+   > **Deferred candidate (Dec 31 run — gift box buried; faithful fix BLOCKED,
+   > do NOT force a placement):** the red gift box (hard-constraint base deco)
+   > sits at foot-ring level (y 0.34–0.93, r 3.07, az 132°) — buried in the
+   > tier-1 skirt flare and projecting behind the control bar at the bottom
+   > frame edge (NDC y≈-0.94; frozen A/B draws only ~598 px). It is effectively
+   > invisible in the default view and below the base-closeup framing, while
+   > the product photo (verified 3× zoom) shows it perched ON TOP of the upper
+   > tier, fully visible, level with the bear. Repositioning to the faithful
+   > front-left bear-height seat is blocked: that zone is densely packed with
+   > verified, gap-checked ornaments (bear az 75–93°, small ball 98–104°,
+   > striped ball 106–120°, teardrop 128–136°, cane 137°, red ornament 146°),
+   > and TWO eval-tested candidate seats were both rejected by the close-up
+   > vision gate — (y1.42, r3.0) sank into the frond ruffles + overlapped the
+   > small ball beneath; (y1.62, r3.15) floated in front of the tree with no
+   > tier beneath it. Root cause: the dense soft procedural fronds give no
+   > clean perch, unlike the product's molded resin tiers. Fixing it needs a
+   > decision, not a tweak: (a) build a small clean perch/pedestal front-left,
+   > (b) relocate or resize one verified ornament to free a seat, (c) accept a
+   > nestled placement with minor interpenetration, or (d) leave it at foot
+   > level. Probe pattern is reproducible via the deco/InstancedMesh traversal
+   > + frozen A/B + bbox-NDC projection used here.
 3. **Day-versioning**: run `./new-version.sh` (stamps the next `dayN` folder,
    repoints `latest`). Edit ONLY inside the new day folder
    (`dayN/src/main.js`, `dayN/index.html`). With 2–3 runs/day this stamps

@@ -59,6 +59,34 @@ Make the demo better — ONE focused, verified improvement per run, with
    > nestled placement with minor interpenetration, or (d) leave it at foot
    > level. Probe pattern is reproducible via the deco/InstancedMesh traversal
    > + frozen A/B + bbox-NDC projection used here.
+
+   > **Gallery QA note (Jan 1 2027 run — shot 07 reframe; harness-only commit,
+   > no day bump, precedent `509a8ad`):** fresh-eyes contact-sheet triage flagged
+   > the committed gallery shot 07 (base close-up): the campfire's bloomed core —
+   > clipped BY DESIGN at close range ("the cone may clip" is a user directive
+   > about the fire, not about gallery framing) — ran across the TOP border as a
+   > featureless warm band (measured across old-rig captures: 704-805 warm-white
+   > px in the top-40 rows; the committed defect frame 704, with 224 touching the
+   > border row). Reframed the rig in `capture_gallery.py` to
+   > (1.35, 2.55, 5.1 → 0.1, 1.5, 1.8): with the scene's 38° vertical fov the
+   > OLD rig's top-edge ray landed at y~3.40 at the fire's depth — INSIDE the
+   > glow sprite's bottom (3.315) — clipping the core across the border; the new
+   > rig's top edge lands at y~2.7, fully above the core, so only bloom/
+   > diffusion spill (soft, non-clipped) kisses the edge and the
+   > tiers/bear/ornaments sit fully framed above the UI bar. Gates:
+   > `scripts/gallery_topband.py` warm-white count in the top-40 rows, mean of 6
+   > captures = 154 ± 60 (max 210) vs the committed defect frame's 704, gate ≤ 300
+   > (the defect sat ~4.6× above the new mean;
+   > single-capture variance is flicker-phase, same class as day24's fir-band
+   > lesson); targeted crop vision read = "soft natural gradually-fading halo,
+   > not a hard-clipped band".
+   > **Do NOT chase the fire or the rig with the full-frame vision verdict on
+   > this shot**: on identical pixels one full-frame read called the 0.5%-coverage
+   > halo "a clipped blown-out band" while the targeted crop read and the metric
+   > called it soft and acceptable — the documented flip-flop class; numbers
+   > arbitrate. The halo tail is geometrically irremovable at any pitch that
+   > keeps the base above the UI bar (proven across three candidate rigs); the
+   > soft kiss is the best achievable composition.
 3. **Day-versioning**: run `./new-version.sh` (stamps the next `dayN` folder,
    repoints `latest`). Edit ONLY inside the new day folder
    (`dayN/src/main.js`, `dayN/index.html`). With 2–3 runs/day this stamps

@@ -74,7 +74,23 @@ async def main():
     print('06 3/4')
 
     # 07 base fronds + decorations close-up
-    await cam(c, 1.6, 2.8, 6.4, 0.1, 1.7, 1.6)
+    # Reframed (Jan 1 2027 gallery QA): the old rig (1.6,2.8,6.4 -> 0.1,1.7,1.6)
+    # put the campfire's bloomed core — clipped BY DESIGN at close range — across
+    # the TOP border as a featureless warm band: with the scene's 38° vertical
+    # fov its top-edge ray lands at y~3.40 at the fire's depth, INSIDE the glow
+    # sprite's bottom (3.315) — measured 704-805 warm-white px in the top-40
+    # rows across old-rig captures (committed frame 704, 224 touching the
+    # border row), flagged in two independent reads of the OLD frame. This rig's
+    # top edge lands at y~2.7 at the fire's depth, so the core sits fully ABOVE
+    # the frame and only bloom/diffusion spill (soft,
+    # non-clipped) kisses the edge, while the tiers/bear/ornaments sit fully
+    # framed above the UI bar. Gate: scripts/gallery_topband.py warm-white count
+    # in the top-40 rows, mean of 6 captures <= 300 (measured 154 +/- 60, max
+    # 210; committed defect frame 704) + full-res vision composition pass. Do not chase the
+    # flipped full-frame vision verdict on this shot — see the DAILY.md
+    # gallery QA note (the halo tail is geometrically irremovable at any pitch
+    # that keeps the base above the UI bar; numbers arbitrate).
+    await cam(c, 1.35, 2.55, 5.1, 0.1, 1.5, 1.8)
     await c.drain(1.2)
     await c.screenshot(f'{SHOTS}/07-base-fronds.png')
     print('07 base')

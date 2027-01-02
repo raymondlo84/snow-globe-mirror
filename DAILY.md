@@ -537,6 +537,31 @@ Make the demo better — ONE focused, verified improvement per run, with
   `?nofrost=1` → off from the start). QA uses setFrostPeak via eval — the
   shimmer itself is pure f(time), ff-safe like the glints.
 - `make_gallery_sheet.py` — labeled contact sheet of the gallery for one-pass vision triage
+- `test_multitouch.py` — day29 multi-touch tap robustness test (14 checks,
+  ALL real CDP touch/mouse input — synthetic PointerEvents
+  cannot prove pointer-capture behavior): fresh load -> shakeCount 0, zero
+  errors; fast tap (explicit input-time stamps, 80ms delta) -> registers;
+  JANK tap (touchStart ts=T + 1.5s REAL gap + touchEnd ts=T; input delta 0ms,
+  handler delta ~1500ms) -> registers [day28 build EATS this tap — the
+  discriminating regression gate, red/green proven: day28 EATEN -> day29
+  REGISTERED]; two-finger pinch -> mid-gesture hasPointerCapture TRUE for BOTH
+  pointer ids (invariant guard — Chrome 159 MASKS the vendored r169
+  first-pointer-only-capture asymmetry via implicit touch capture, measured
+  day28 pinch = both captured/zero errors, so this is a guard, not a
+  discriminator; the fix removes the dependence on implicit capture entirely),
+  pinch NEVER shakes (single-pointer guard), zero errors + controls.state NONE
+  + _pointers empty (cleanup ran); tap after pinch -> registers (bookkeeping
+  recovered); single-finger drag -> no shake; pointercancel recovery (a
+  cancelled touch leaves no latched bookkeeping — the next tap still
+  registers); mouse drag after pinch -> orbit alive (theta moved); zero errors
+  on the gesture page (read BEFORE the
+  ?lite=1 nav); ?lite=1 boots clean; zero errors on the final reload.
+  CDP timestamp note (measured here): Input.dispatchTouchEvent's timestamp
+  param is in SECONDS (e.timeStamp = param*1000 ms), and default-ts dispatch
+  adds ~400ms latency under SwiftShader — tap phases use explicit
+  time.time()-based stamps for deterministic input-time deltas. Debug hook:
+  shakeCount (monotonic — shakeEnergy decays and the sim clock crawls, so the
+  count is the only deterministic "a shake fired" proof).
 - `test_robust_guards.py` — day25 degenerate-state guards test (5 phases + zero-error
   gates: runtime degenerate viewport — innerWidth/innerHeight overridden to 0 via
   saved-and-restored descriptors (NEVER `delete` — the own accessor is gone for good),

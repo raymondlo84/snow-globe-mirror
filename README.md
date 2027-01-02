@@ -97,7 +97,13 @@ and education.
   state changes — even with no interaction, e.g. when a call ends and audio
   frees up on its own.
 - **Swirling glitter**: continuous swirl (differential rotation like a real water
-  globe); tap/click the globe (or press Space) for a shake vortex burst. And the
+  globe); tap/click the globe (or press Space) for a shake vortex burst. Taps are
+  measured in **input time** (day29): a laggy frame can no longer eat a
+  legitimate tap, and a two-finger pinch never accidentally swirls the snow —
+  day29 captures every pointer on down, so OrbitControls r169's
+  first-pointer-only capture can't strand a pinch release on any engine
+  (Chrome happens to mask that with implicit touch capture — the fix does not
+  rely on the mask). And the
   swirl **listens to the music box** (day26): while the 8-song cycle actually
   sounds, the glitter orbits ~35% faster and shimmers on every note onset —
   brightness + point-size swell gated on the audio clock ("no sound, no dance",
@@ -295,6 +301,7 @@ glints, glintLevel, setGlintPeak(),
 frost, frostLevel, setFrostPeak(),
 bells, bellSway, setBellPhase(),
 musicSwirl, glitterKick, glitterBright,
+shakeCount,
 composer, zoomPulse, wobble,
 resizePending, resizeApplies).
 URL params: `?cam=x,y,z[,tx,ty,tz]` `?ff=sec` `?bloom=full|half|off` `?flare=0`

@@ -482,6 +482,34 @@ Make the demo better — ONE focused, verified improvement per run, with
   while LIGHT is on all glints stay `visible` (opacity 0 when dark) so the
   per-frame draw-call count is constant — test_snow_out's delta-1 proof relies
   on that.
+- `test_glint_music.py` — day30 music-reactive glint test (8 phases; trusted
+  clicks for the music toggle; glintPeak pinned so flash===1 and the kick
+  formula is exact: fresh load → music OFF, glintKick === 0 EXACT + every
+  glint matches the KICK-FREE formula bit-for-bit (maxDev < 1e-9) + maxOp
+  capped at the 0.70 rest ceiling (no floor leak at rest); trusted music click
+  → poll glintKick > 0.05, then ONE frame-consistent eval (glintKick is
+  latched by updateGlints next to the material writes — no rAF frame can land
+  mid-eval) proves every glint matches the KICK formula
+  min(1, base·level + 0.20·kick·level) / size·comp·1.22·(1+0.22·kick) to
+  <1e-9 with maxOp ≤ 0.9001 (sub-bloom budget) — the formula match IS the
+  wiring proof (an unwired kick term deviates by ~0.20·kick ≫ 1e-9; absolute
+  lower floors would be flaky because the kick sits mid-decay at the probe
+  moment); ctx.suspend() → kick decays to 0 EXACT + kick-free formula (the
+  no-sound-no-dance gate on the new path, inheriting the day28
+  interrupted-state fix); ctx.resume() → kick rises + formula holds; LIGHT off
+  while the kick is live → every opacity === 0 (the kick multiplies by
+  glintLevel — it can never leak through the LIGHT gate; note the probe skips
+  the scale formula when glintLevel ≤ 0.01 because the day15 early-return
+  freezes scale on invisible sprites); light back on → recovers; music off
+  again → kick 0 EXACT + rest formula bit-for-bit; `?lite=1` clean boot
+  (8 glints). The kick rides musicPulse — the same audio clock as the garland
+  pulse (day5) / bell sway (day19) / swirl (day26) — so at rest (music off,
+  suspended, 'interrupted', or no onsets) the glints are bit-identical to
+  day29 and ?ff captures stay deterministic (music cannot be on at boot).
+- `run_regression.py` — sequential whole-suite runner (every test above
+  against the shared :9333 Chrome, one tab per test, collected PASS/FAIL +
+  durations; `python3 scripts/run_regression.py [test ...]` for a subset).
+  Use it instead of N hand-run invocations for the pre-push regression gate.
 - `test_keyboard_a11y.py` — day16 keyboard-accessibility test (7 phases: ARIA
   DOM reachability — switches role=switch+tabindex, ✕ buttons role=button,
   8 song rows role=button; trusted Tab paints the styled gold :focus-visible

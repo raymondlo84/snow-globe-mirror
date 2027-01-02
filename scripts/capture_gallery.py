@@ -173,9 +173,25 @@ async def main():
     await c.drain(1.2)
     await c.eval("window.__mirror.setGlintPeak(true); 'ok'")
     await c.drain(0.8)
+    # day30: the glints also listen to the music box. Music has been ON since
+    # shot 02, so the note-kicked shimmer floor is live here; poll briefly for
+    # a strong kick so the capture SHOWS it rather than catching a between-
+    # notes lull. Bounded + best-effort: if the kick never rises (music off /
+    # blocked) we still capture — the shot stays a valid glint close-up.
+    kick_hi = 0.0
+    for _ in range(12):
+        await c.drain(0.25)
+        try:
+            k = float(await c.eval("window.__mirror.glintKick") or 0)
+        except Exception:
+            k = 0.0
+        if k > kick_hi:
+            kick_hi = k
+        if kick_hi > 0.35:
+            break
     await c.screenshot(f'{SHOTS}/13-glints-closeup.png')
     await c.eval("window.__mirror.setGlintPeak(false); 'ok'")
-    print('13 glints')
+    print(f'13 glints (kick peak during capture: {kick_hi:.2f})')
 
     # 14 keyboard focus ring (day16 a11y) — fresh nav (default boot state),
     # trusted Tab moves focus to the first control and the styled

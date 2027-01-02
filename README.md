@@ -129,7 +129,12 @@ and education.
   decor — the silver star, bell rims, glossy baubles, both candy-cane hooks and the
   teardrop cap — like the campfire's LED catching polished surfaces. Each is
   a sharp desynced flash (never a steady dot), fades with the 💡 LIGHT toggle,
-  and stays sub-bloom so the garland keeps the glow. `?noglint=1` opts out.
+  and stays sub-bloom so the garland keeps the glow. **They listen to the music
+  box too** (day30): while the 8-song cycle actually sounds, every note onset
+  lifts a soft shimmer floor under the catch-lights and swells them ~22%, so the
+  whole base decor twinkles with the melody — the same "no sound, no dance"
+  audio-clock gate as the garland pulse and bell sway, and exact rest (bit-for-
+  bit the silent look) the moment the music stops. `?noglint=1` opts out.
 - **Dome frost sparkles**: tiny cool ice-crystal twinkles scattered on the
   glass dome itself (day24) — the counterpoint to the warm base-decor glints:
   6-way pale-blue ice spikes that breathe slowly (a soft shimmer floor, never
@@ -231,7 +236,9 @@ striped ornament (marbled swirl ≠ the product's diagonal stitching).
   ![help](screenshots/12-help-panel.png)
 
 - **Firelight glints** — warm catch-lights flashing on the star, bells, glossy
-  baubles and both cane hooks (day15 charm; captured with every flash pinned on)
+  baubles and both cane hooks (day15 charm; captured with every flash pinned on
+  and the music-box shimmer floor active — day30: the catch-lights also listen
+  to the melody, lifted on every note while the box sounds)
 
   ![glints](screenshots/13-glints-closeup.png)
 
@@ -297,7 +304,7 @@ setLightToggle(), setMusicToggle(), setNight(), resetView(), homeView,
 resetTweenActive, songs, auroraSky,
 auroraSkyUniforms, bearLoaded, glbStatus, musicPulse, frameCount,
 reducedMotion, contextLost, smokeLevel, smokeWisps, outdoorSnow, snowNight,
-glints, glintLevel, setGlintPeak(),
+glints, glintLevel, glintKick, setGlintPeak(),
 frost, frostLevel, setFrostPeak(),
 bells, bellSway, setBellPhase(),
 musicSwirl, glitterKick, glitterBright,
